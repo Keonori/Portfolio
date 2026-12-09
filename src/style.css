@@ -291,9 +291,35 @@ h2 span {
   justify-self: stretch;
   min-height: 360px;
 }
-.portrait-frame {
+.portrait-stage::before {
+  content: '';
+  position: absolute;
+  inset: -12% -4%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 44% 48%, #848bff75, transparent 56%),
+    radial-gradient(ellipse at 68% 58%, #509dc54a, transparent 46%);
+  animation: portrait-breathe 5s ease-in-out infinite alternate;
+}
+@keyframes portrait-breathe {
+  from {
+    opacity: 0.48;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+}
+.portrait-interaction {
+  position: relative;
   width: min(72%, 328px);
   aspect-ratio: 1/1.055;
+  perspective: 850px;
+}
+.portrait-frame {
+  position: absolute;
+  inset: 0;
   padding: 8px;
   border-radius: 28px;
   transform: rotate(5deg);
@@ -304,10 +330,34 @@ h2 span {
     inset 0 1px 3px #ffffff66,
     inset 0 -2px 6px #b6c8ff23;
 }
-.portrait {
-  width: 100%;
+.portrait-window {
+  position: relative;
   height: 100%;
+  overflow: hidden;
   border-radius: 20px;
+}
+.portrait-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.portrait-glare {
+  height: 100%;
+  background: radial-gradient(
+    ellipse closest-side,
+    #ecf5ff55,
+    #b9d1ff1f 48%,
+    transparent
+  );
+}
+.portrait {
+  position: absolute;
+  top: -10px;
+  width: 100%;
+  height: calc(100% + 20px);
+  max-width: none;
   object-fit: cover;
 }
 .portrait-frame:after {
@@ -967,7 +1017,7 @@ footer {
   .portrait-stage {
     min-height: 390px;
   }
-  .portrait-frame {
+  .portrait-interaction {
     width: 350px;
   }
 }
@@ -978,7 +1028,7 @@ footer {
   .hero {
     grid-template-columns: 1.1fr 1fr;
   }
-  .portrait-frame {
+  .portrait-interaction {
     width: 81%;
   }
   .portrait-stage {
@@ -1062,12 +1112,14 @@ footer {
     width: min(100%, 390px);
     min-height: 270px;
   }
-  .portrait-frame {
+  .portrait-interaction {
     width: 215px;
+  }
+  .portrait-frame {
     border-radius: 22px;
     padding: 6px;
   }
-  .portrait {
+  .portrait-window {
     border-radius: 16px;
   }
   .location {
@@ -1199,6 +1251,16 @@ footer {
   html {
     scroll-behavior: auto;
   }
+  .portrait-interaction .portrait-frame {
+    transform: rotate(5deg) !important;
+  }
+  .portrait-window .portrait {
+    transform: none !important;
+  }
+  .portrait-surface {
+    display: none;
+  }
+  .portrait-stage::before,
   .ambient {
     animation: none;
   }
