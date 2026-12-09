@@ -31,6 +31,7 @@ html {
 }
 body {
   margin: 0;
+  overflow-x: clip;
 }
 button,
 a {
@@ -58,7 +59,7 @@ button {
 .page {
   isolation: isolate;
   position: relative;
-  overflow: clip;
+  overflow: visible;
   min-height: 100vh;
   background: #080b17;
 }
@@ -90,47 +91,47 @@ button {
 .mesh-blue {
   left: -22%;
   top: -26%;
-  --core: #244cb78a;
-  --edge: #1a3b8c5c;
+  --core: #386bea;
+  --edge: #2857c9a8;
   --period: 27s;
   --phase: -9s;
 }
 .mesh-violet {
   right: -17%;
   top: -8%;
-  --core: #723cb276;
-  --edge: #5126844d;
+  --core: #9c58e8;
+  --edge: #753bb5a1;
   --period: 33s;
   --phase: -24s;
 }
 .mesh-cyan {
   left: -14%;
   bottom: -34%;
-  --core: #19848d61;
-  --edge: #1454744f;
+  --core: #269fb4;
+  --edge: #187b97a1;
   --period: 31s;
   --phase: -18s;
 }
 .mesh-indigo {
   right: -13%;
   bottom: -20%;
-  --core: #565eb477;
-  --edge: #44448c52;
+  --core: #686de1;
+  --edge: #5157bba8;
   --period: 39s;
   --phase: -5s;
 }
 @keyframes mesh-drift {
   0% {
     transform: translate(-6%, 5%) rotate(-12deg) scale(1.05, 0.86);
-    opacity: 0.76;
+    opacity: 0.48;
   }
   52% {
     transform: translate(4%, -4%) rotate(9deg) scale(0.93, 1.09);
-    opacity: 1;
+    opacity: 0.65;
   }
   100% {
     transform: translate(11%, 7%) rotate(-4deg) scale(1.17, 0.94);
-    opacity: 0.84;
+    opacity: 0.55;
   }
 }
 .ambient-light {
@@ -142,9 +143,9 @@ button {
   translate: -50% -50%;
   background: radial-gradient(
     closest-side,
-    #9fbaff30,
-    #849ef720 39%,
-    #678bc10b 72%,
+    #b2cbffb3,
+    #779fff78 39%,
+    #6b81d02e 72%,
     transparent
   );
 }
@@ -350,6 +351,7 @@ h2 span {
 }
 .portrait-stage {
   position: relative;
+  overflow: visible;
   display: grid;
   place-items: center;
   justify-self: stretch;
@@ -358,22 +360,15 @@ h2 span {
 .portrait-stage::before {
   content: '';
   position: absolute;
-  inset: -12% -4%;
+  inset: -10% 0;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse at 44% 48%, #848bff75, transparent 56%),
-    radial-gradient(ellipse at 68% 58%, #509dc54a, transparent 46%);
-  animation: portrait-breathe 5s ease-in-out infinite alternate;
-}
-@keyframes portrait-breathe {
-  from {
-    opacity: 0.48;
-    transform: scale(0.94);
-  }
-  to {
-    opacity: 0.9;
-    transform: scale(1.06);
-  }
+  background: radial-gradient(
+    ellipse closest-side at 53% 52%,
+    #7c87ff8c,
+    #5869e454 52%,
+    transparent
+  );
+  filter: blur(64px);
 }
 .portrait-interaction {
   position: relative;
@@ -400,28 +395,12 @@ h2 span {
   overflow: hidden;
   border-radius: 20px;
 }
-.portrait-surface {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.portrait-glare {
-  height: 100%;
-  background: radial-gradient(
-    ellipse closest-side,
-    #ecf5ff55,
-    #b9d1ff1f 48%,
-    transparent
-  );
-}
 .portrait {
   position: absolute;
-  top: -10px;
-  left: -4px;
-  width: calc(100% + 8px);
-  height: calc(100% + 20px);
+  top: -16px;
+  left: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 32px);
   max-width: none;
   object-fit: cover;
 }
@@ -1014,6 +993,8 @@ footer {
   place-items: center;
 }
 .detail {
+  position: fixed;
+  inset: 0;
   margin: auto;
   padding: 0;
   border-radius: 22px;
@@ -1021,8 +1002,16 @@ footer {
   max-height: 86dvh;
   background: #171c2bf5;
   color: #eff1fc;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
   overscroll-behavior: contain;
+}
+.detail::-webkit-scrollbar {
+  display: none;
+}
+.detail::before {
+  inset: 0;
 }
 .detail::backdrop {
   background: #050812ba;
@@ -1197,7 +1186,10 @@ footer {
     width: 88%;
   }
   .o2 {
-    width: 98%;
+    width: 92%;
+  }
+  .o3 {
+    height: 78%;
   }
   .metrics {
     padding: 15px 3px;
@@ -1315,24 +1307,5 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .portrait-interaction .portrait-frame {
-    transform: rotate(5deg) !important;
-  }
-  .portrait-window .portrait {
-    transform: none !important;
-  }
-  .portrait-surface {
-    display: none;
-  }
-  .ambient-light {
-    display: none;
-  }
-  .mesh-layer {
-    transform: none !important;
-  }
-  .portrait-stage::before,
-  .mesh-blob {
-    animation: none;
   }
 }
