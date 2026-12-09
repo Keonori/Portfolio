@@ -1,0 +1,20 @@
+export const telegram = 'https://t.me/artur_smminsk'
+export const projects = [
+  { title: 'Контент для iGaming', category: 'Контент', label: 'iGaming', brand: 'Международный продукт · NDA', metric: '12 рынков ЕС', summary: 'Контент-стратегия и локализация на десять языков.', role: 'Content Lead / Copywriter', date: 'С сентября 2025', details: ['Веду контент для PWA, Telegram Mini App и Chrome-расширения. Адаптирую сообщения под локальный сленг и правила площадок.', 'Пишу сценарии турниров, квизов и цепочек возврата через push, in-app и Telegram. Тестирую тексты для роста Reg2Dep и LTV.', 'С помощью AI и Apps Script ускорил выпуск визуалов и раскадровок в три раза. Ролики собирают более 50 000 органических просмотров.'], tags: ['Retention', 'SMM', 'Локализация'] },
+  { title: 'AI-стример', category: 'AI', label: 'AI / R&D', brand: 'Собственный прототип', metric: 'OpenRouter × ElevenLabs', summary: 'Генерация живых реакций и голоса для игровых стримов.', role: 'Автор прототипа', date: 'В рамках iGaming-продукта', details: ['Разработал и запустил прототип AI-стримера с нуля. Скрипт формирует реакции для прямых эфиров и предзаписанных роликов.', 'OpenRouter API генерирует текст реакции, а ElevenLabs превращает его в озвучку для игрового контента.'], tags: ['OpenRouter API', 'ElevenLabs', 'AI-продакшн'] },
+  { title: 'Reels для Атлас', category: 'Контент', label: 'Social media', brand: 'Atlasbus.by', metric: '×1,5 вовлечённость', summary: 'Видео и интеграции с блогерами для продвижения маршрутов.', role: 'SMM-менеджер', date: 'Ноябрь 2024 — август 2025', details: ['Разработал контент-стратегию Instagram. Писал сценарии, снимал и монтировал Reels, собирал визуалы бренда в Figma.', 'Запустил интеграции с блогерами для продвижения маршрутов и продаж билетов. Просмотры Reels и вовлечённость профиля выросли в 1,5 раза.'], tags: ['Instagram', 'Figma', 'Reels'], url: 'https://atlasbus.by' },
+  { title: 'Кампании с блогерами', category: 'Influence', label: 'Influence', brand: 'Advy AI', metric: '4 рынка', summary: 'От медиаплана до выхода рекламной интеграции.', role: 'Influencer Marketing Manager', date: 'Август 2024 — апрель 2025', details: ['Подбирал блогеров для медицины, FMCG и брендов напитков в России, Беларуси, Казахстане и Узбекистане.', 'Вёл переговоры, согласовывал стоимость, ставил задачи и проверял креативы. Подбор площадок и торги снизили среднюю стоимость лида.', 'Все курируемые интеграции вышли в согласованные сроки.'], tags: ['Media Planning', 'Influence Marketing', 'CPL'], url: 'https://advy.ai' },
+]
+export const history = [
+  ['2025 — сейчас', 'Международная iGaming-компания', 'Content Lead / Copywriter', 'Контент и копирайтинг для 12 рынков ЕС, retention-воронки, AI-продакшн и автоматизация отдела.'],
+  ['2024 — 2025', 'Атлас', 'SMM-менеджер', 'Instagram, Reels и работа с блогерами для продвижения маршрутов и продаж билетов.'],
+  ['2024 — 2025', 'Advy AI', 'Influencer Marketing Manager · Part-time', 'Медиапланирование и полный цикл кампаний с блогерами на четырёх рынках.'],
+  ['2023 — 2024', 'Zorka.Agency', 'Influencer Marketing Manager · Trainee', 'Интеграции у Twitch- и YouTube-стримеров для PUBG Mobile, Mobile Legends, Yandex и Dragonheir.'],
+  ['2023', 'FUNGI Studio', 'Content Manager', 'Развивал соцсети школы 2D/3D-графики и геймдева. Повысил вовлечённость интерактивными механиками и систематизировал архив работ студентов.'],
+  ['2022 — 2023', 'AltWolf', 'Community Manager · Part-time', 'Вёл русско- и англоязычные сообщества SkyBreakers.io, проводил турниры и передавал команде обратную связь игроков.']
+]
+export const skills = {
+  'AI и продакшн': ['Claude Code', 'OpenRouter API', 'ElevenLabs', 'Prompt Engineering', 'ChatGPT', 'Gemini', 'Claude', 'Google Apps Script', 'JavaScript', 'Figma', 'Tilda', 'Видеомонтаж'],
+  'Маркетинг': ['SMM', 'Influence Marketing', 'Media Planning', 'Retention', 'A/B-тесты', 'ORM', 'Копирайтинг', 'Геймификация', 'Reddit', 'Контент-маркетинг'],
+  'Инструменты': ['AppsFlyer', 'Keitaro', 'Asana', 'Notion']
+}
