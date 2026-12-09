@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { cancelFrame, frame, m, useMotionValue, useSpring, useTransform, useVelocity } from 'framer-motion'
+import { cancelFrame, frame, m, useSpring, useTransform, useVelocity } from 'framer-motion'
+import type { ViewportPointer } from './useViewportPointer'
 
 const cursorMedia = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
 const followSpring = { stiffness: 280, damping: 28, mass: 0.75 }
@@ -18,10 +19,7 @@ function offsetFromPointer(position: number, viewportSize: number) {
   return Math.max(edgePadding, position - catOffset)
 }
 
-function MouseEffects() {
-  const glowX = useMotionValue(0)
-  const glowY = useMotionValue(0)
-  const visible = useMotionValue(0)
+function MouseEffects({ pointer: { x, y, visible } }: { pointer: ViewportPointer }) {
   const catX = useSpring(0, followSpring)
   const catY = useSpring(0, followSpring)
   const velocityX = useVelocity(catX)
@@ -66,7 +64,6 @@ function MouseEffects() {
     const unsubscribeY = catY.on('change', queueSample)
 
     function hide() {
-      visible.set(0)
       lastPaw = undefined
       lastPawTime = -Infinity
       cancelFrame(sampleTrail)
@@ -74,41 +71,30 @@ function MouseEffects() {
       setPaws(current => current.length ? [] : current)
     }
 
-    function move(event: PointerEvent) {
-      if (event.pointerType !== 'mouse') {
-        if (visible.get()) hide()
+    function syncVisibility(opacity: number) {
+      if (!opacity) {
+        hide()
         return
       }
 
-      const { clientX, clientY } = event
-      const x = offsetFromPointer(clientX, document.documentElement.clientWidth)
-      const y = offsetFromPointer(clientY, document.documentElement.clientHeight)
-      glowX.set(clientX)
-      glowY.set(clientY)
-
-      if (!visible.get()) {
-        catX.jump(x)
-        catY.jump(y)
-        lastPaw = { x, y }
-        visible.set(1)
-        return
-      }
-
-      catX.set(x)
-      catY.set(y)
+      const startX = offsetFromPointer(x.get(), document.documentElement.clientWidth)
+      const startY = offsetFromPointer(y.get(), document.documentElement.clientHeight)
+      catX.jump(startX)
+      catY.jump(startY)
+      lastPaw = { x: startX, y: startY }
     }
 
-    function leave(event: PointerEvent) {
-      if (event.pointerType === 'mouse' && event.relatedTarget === null) hide()
-    }
+    const unsubscribePointerX = x.on('change', position => {
+      if (visible.get()) catX.set(offsetFromPointer(position, document.documentElement.clientWidth))
+    })
+    const unsubscribePointerY = y.on('change', position => {
+      if (visible.get()) catY.set(offsetFromPointer(position, document.documentElement.clientHeight))
+    })
+    const unsubscribeVisibility = visible.on('change', syncVisibility)
+    syncVisibility(visible.get())
 
     function press(event: PointerEvent) {
-      if (event.pointerType !== 'mouse') {
-        if (visible.get()) hide()
-        return
-      }
-      if (event.button !== 0) return
-      if (!visible.get()) move(event)
+      if (event.pointerType !== 'mouse' || event.button !== 0) return
 
       hop?.cancel()
       hop = catArt.current?.animate([
@@ -119,24 +105,20 @@ function MouseEffects() {
       ], { duration: 390 })
     }
 
-    window.addEventListener('pointermove', move, { passive: true })
-    window.addEventListener('pointerout', leave)
     window.addEventListener('pointerdown', press, { passive: true })
-    window.addEventListener('blur', hide)
     return () => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerout', leave)
       window.removeEventListener('pointerdown', press)
-      window.removeEventListener('blur', hide)
+      unsubscribePointerX()
+      unsubscribePointerY()
+      unsubscribeVisibility()
       unsubscribeX()
       unsubscribeY()
       cancelFrame(sampleTrail)
       hop?.cancel()
     }
-  }, [catX, catY, glowX, glowY, visible])
+  }, [catX, catY, x, y, visible])
 
-  return <>
-    <m.div className="cursor-glow" aria-hidden="true" style={{ x: glowX, y: glowY, opacity: visible }} />
+  return (
     <m.div className="cursor-companion" aria-hidden="true" style={{ opacity: visible }}>
       {paws.map(paw => (
         <div className="cursor-paw" key={paw.id}
@@ -173,10 +155,10 @@ function MouseEffects() {
         </svg>
       </m.div>
     </m.div>
-  </>
+  )
 }
 
-export function CursorEffects() {
+export function CursorEffects({ pointer }: { pointer: ViewportPointer }) {
   const [enabled, setEnabled] = useState(false)
 
   useEffect(() => {
@@ -187,5 +169,5 @@ export function CursorEffects() {
     return () => media.removeEventListener('change', update)
   }, [])
 
-  return enabled ? <MouseEffects /> : null
+  return enabled ? <MouseEffects pointer={pointer} /> : null
 }

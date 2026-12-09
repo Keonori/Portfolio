@@ -1,16 +1,18 @@
 # Портфолио Артура Гутникова
 
-React, Vite, TypeScript, Tailwind CSS и Framer Motion. Для разработки используйте Node.js 24.
+Одностраничный сайт на React, Vite, TypeScript, Tailwind CSS и Motion. Для запуска нужен Node.js 24.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Команда `npm run build` проверяет типы и собирает сайт в `dist/`. Для проверки сборки локально запустите `npm run preview`.
+Открой http://localhost:5173/Portfolio/. Чтобы проверить production-сборку, выполни `npm run build` и `npm run preview`, затем открой http://localhost:4173/Portfolio/.
 
 ## GitHub Pages
 
-В Settings → Pages → Build and deployment выберите GitHub Actions. Workflow публикует сборку при push в main или ручном запуске из вкладки Actions. Относительные пути поддерживают размещение в подкаталоге репозитория.
+В репозитории Portfolio выбери **Settings → Pages → Build and deployment → Source → GitHub Actions**. После push в `main` workflow проверит TypeScript, соберёт сайт и опубликует содержимое `dist/`. Его также можно запустить вручную через Actions. Путь публикации `/Portfolio/` задан в `vite.config.ts`.
 
-Кейсы, опыт и навыки хранятся в `src/content.ts`. Обложки кейсов — иллюстрации; описание и показатели взяты из резюме.
+## Содержимое
+
+Кейсы, опыт, стек и контакты находятся в `src/content.ts`. Образование и языки указаны в `src/Career.tsx`. Оригинал резюме лежит в `public/artur-gutnikov-cv.pdf`, извлечённый из него портрет — в `public/media/artur.webp`. Обложки кейсов — иллюстрации.
