@@ -85,6 +85,7 @@ button {
     var(--edge) 53%,
     transparent
   );
+  opacity: 0.25;
   animation: mesh-drift var(--period) ease-in-out var(--phase) infinite
     alternate;
 }
@@ -123,30 +124,29 @@ button {
 @keyframes mesh-drift {
   0% {
     transform: translate(-6%, 5%) rotate(-12deg) scale(1.05, 0.86);
-    opacity: 0.48;
+    opacity: 0.2;
   }
   52% {
     transform: translate(4%, -4%) rotate(9deg) scale(0.93, 1.09);
-    opacity: 0.65;
+    opacity: 0.28;
   }
   100% {
     transform: translate(11%, 7%) rotate(-4deg) scale(1.17, 0.94);
-    opacity: 0.55;
+    opacity: 0.24;
   }
 }
 .ambient-light {
   position: absolute;
   left: 0;
   top: 0;
-  width: clamp(360px, 54vmin, 640px);
+  width: 192px;
   aspect-ratio: 1;
   translate: -50% -50%;
   background: radial-gradient(
     closest-side,
-    #b2cbffb3,
-    #779fff78 39%,
-    #6b81d02e 72%,
-    transparent
+    #9db3ff40 0%,
+    #809aff1c 45%,
+    transparent 100%
   );
 }
 .ambient::after {
@@ -180,9 +180,10 @@ button {
   pointer-events: none;
   z-index: 2;
   background: radial-gradient(
-    155px circle at var(--x, -300px) var(--y, -300px),
-    #b0c1ffbd,
-    transparent
+    96px circle at var(--x, -300px) var(--y, -300px),
+    #b0c1ff70,
+    #a0b4ff25 45%,
+    transparent 100%
   );
   mask:
     linear-gradient(#fff 0 0) content-box,
@@ -1307,5 +1308,63 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .mesh-blob {
+    animation: none;
+  }
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .ambient-light {
+    display: none;
+  }
+}
+.cursor-companion,
+.cursor-companion * {
+  pointer-events: none;
+}
+.cursor-companion {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 7;
+}
+.cursor-cat {
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  width: 28px;
+  height: 28px;
+}
+.cursor-cat svg {
+  display: block;
+  overflow: visible;
+  transform-origin: center 67%;
+  filter: drop-shadow(0 0 3px #a5bcff85) drop-shadow(0 1px 5px #627bff63);
+}
+.cursor-cat-eyes {
+  filter: drop-shadow(0 0 1px #b1e6ff);
+}
+.cursor-paw {
+  position: absolute;
+  margin: -4.5px 0 0 -4.5px;
+  color: #b8caff;
+  filter: drop-shadow(0 0 2px #839bff90);
+  animation: cursor-paw-fade 0.9s ease-out both;
+}
+.cursor-paw svg {
+  display: block;
+}
+@keyframes cursor-paw-fade {
+  0% {
+    opacity: 0.52;
+    scale: 0.76;
+  }
+  18% {
+    opacity: 0.45;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.68;
   }
 }

@@ -7,6 +7,7 @@ import { contacts } from './content'
 import { press, spring } from './motion'
 import { Contacts, Dock, sections, useContactCopy } from './ContactDock'
 import { AmbientBackground } from './AmbientBackground'
+import { CursorEffects } from './CursorEffects'
 import { useViewportPointer, type ViewportPointer } from './useViewportPointer'
 import { HeroPortrait } from './HeroPortrait'
 import { Projects } from './Projects'
@@ -123,6 +124,7 @@ function App() {
     <MotionConfig reducedMotion="user" transition={spring}>
       <div ref={page} className="page">
         <AmbientBackground pointer={pointer} />
+        <CursorEffects pointer={pointer} />
         <a className="skip" href="#main">
           К содержанию
         </a>

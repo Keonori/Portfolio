@@ -29,11 +29,13 @@ export function useViewportPointer() {
       if (!event.relatedTarget) reset()
     }
     window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('pointerdown', move, { passive: true })
     window.addEventListener('pointerout', leave)
     window.addEventListener('blur', reset)
     window.addEventListener('resize', reset)
     return () => {
       window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerdown', move)
       window.removeEventListener('pointerout', leave)
       window.removeEventListener('blur', reset)
       window.removeEventListener('resize', reset)
