@@ -6,6 +6,8 @@ import { ArrowDown, Download, Eye, Globe2, Send, Zap } from 'lucide-react'
 import { contacts } from './content'
 import { press, spring } from './motion'
 import { Contacts, Dock, sections, useContactCopy } from './ContactDock'
+import { AmbientBackground } from './AmbientBackground'
+import { useViewportPointer, type ViewportPointer } from './useViewportPointer'
 import { HeroPortrait } from './HeroPortrait'
 import { Projects } from './Projects'
 import { Experience, Skills } from './Career'
@@ -59,7 +61,7 @@ function useGlassLighting() {
   return page
 }
 
-function Hero() {
+function Hero({ pointer }: { pointer: ViewportPointer }) {
   return (
     <>
       <section id="home" className="hero" aria-labelledby="name">
@@ -94,7 +96,7 @@ function Hero() {
             </m.a>
           </div>
         </div>
-        <HeroPortrait />
+        <HeroPortrait pointer={pointer} />
       </section>
       <dl className="metrics glass">
         {metrics.map(({ icon: Icon, value, label }) => (
@@ -114,12 +116,13 @@ function Hero() {
 }
 
 function App() {
+  const pointer = useViewportPointer()
   const page = useGlassLighting()
   const feedback = useContactCopy()
   return (
     <MotionConfig reducedMotion="user" transition={spring}>
       <div ref={page} className="page">
-        <div className="ambient" aria-hidden="true" />
+        <AmbientBackground pointer={pointer} />
         <a className="skip" href="#main">
           К содержанию
         </a>
@@ -154,7 +157,7 @@ function App() {
             </m.a>
           </header>
           <main id="main">
-            <Hero />
+            <Hero pointer={pointer} />
             <Projects />
             <Skills />
             <Experience />
