@@ -9,14 +9,13 @@ export function useViewportPointer() {
   const visible = useMotionValue(0)
 
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     function reset() {
       visible.set(0)
       directionX.set(0)
       directionY.set(0)
     }
     function move(event: PointerEvent) {
-      if (event.pointerType !== 'mouse' || reduced.matches) {
+      if (event.pointerType !== 'mouse') {
         reset()
         return
       }
@@ -33,13 +32,11 @@ export function useViewportPointer() {
     window.addEventListener('pointerout', leave)
     window.addEventListener('blur', reset)
     window.addEventListener('resize', reset)
-    reduced.addEventListener('change', reset)
     return () => {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerout', leave)
       window.removeEventListener('blur', reset)
       window.removeEventListener('resize', reset)
-      reduced.removeEventListener('change', reset)
     }
   }, [x, y, directionX, directionY, visible])
 

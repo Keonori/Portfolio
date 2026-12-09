@@ -36,7 +36,8 @@ export function AmbientBackground({ pointer }: { pointer: ViewportPointer }) {
   const follow = { stiffness: 105, damping: 22 }
   const x = useSpring(pointer.x, follow)
   const y = useSpring(pointer.y, follow)
-  const opacity = useSpring(pointer.visible, { stiffness: 80, damping: 24 })
+  const visibility = useSpring(pointer.visible, { stiffness: 80, damping: 24 })
+  const opacity = useTransform(visibility, [0, 1], [0, 0.6])
 
   return (
     <div className="ambient" aria-hidden="true">
