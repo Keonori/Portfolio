@@ -2,19 +2,11 @@
 import { useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { LazyMotion, MotionConfig, m } from 'framer-motion'
-import {
-  ArrowDown,
-  Crosshair,
-  Download,
-  Eye,
-  Globe2,
-  MapPin,
-  Send,
-  Zap,
-} from 'lucide-react'
+import { ArrowDown, Download, Eye, Globe2, Send, Zap } from 'lucide-react'
 import { contacts } from './content'
-import { media, press, spring } from './motion'
+import { press, spring } from './motion'
 import { Contacts, Dock, sections, useContactCopy } from './ContactDock'
+import { HeroPortrait } from './HeroPortrait'
 import { Projects } from './Projects'
 import { Experience, Skills } from './Career'
 import './style.css'
@@ -102,31 +94,7 @@ function Hero() {
             </m.a>
           </div>
         </div>
-        <div className="portrait-stage">
-          <div className="orbit o1" aria-hidden="true" />
-          <div className="orbit o2" aria-hidden="true" />
-          <div className="orbit o3" aria-hidden="true" />
-          <b className="star star-one" aria-hidden="true">
-            ✦
-          </b>
-          <b className="star star-two" aria-hidden="true">
-            ✦
-          </b>
-          <div className="portrait-frame glass">
-            <img
-              className="portrait"
-              src={media('artur')}
-              alt="Портрет Артура Гутникова"
-              width="500"
-              height="500"
-              fetchPriority="high"
-            />
-            <Crosshair className="sight" size={17} aria-hidden="true" />
-          </div>
-          <div className="location glass">
-            <MapPin size={15} /> Минск, Беларусь
-          </div>
-        </div>
+        <HeroPortrait />
       </section>
       <dl className="metrics glass">
         {metrics.map(({ icon: Icon, value, label }) => (
