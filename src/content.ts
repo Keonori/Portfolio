@@ -19,14 +19,23 @@ export const contacts = [
   },
 ] as const
 
-export const shortViews = '115 тыс.'
+export const shortViews = '115,7 тыс.'
 
-export type ProjectId = 'ai-video' | 'telegram-funnels'
-export type ProjectCategory = 'AI' | 'Контент'
+export type ProjectId = 'ai-video' | 'telegram-funnels' | 'neurostream' | 'atlas-integration'
+export type ProjectCategory = 'AI' | 'Контент' | 'Интеграции'
+
+export type ProjectImage = {
+  asset: string
+  width: number
+  height: number
+  alt: string
+  caption: string
+}
 
 export type ProjectVideo = {
   youtubeId: string
   title: string
+  proof?: ProjectImage
 }
 
 export interface Project {
@@ -37,9 +46,11 @@ export interface Project {
   summary: string
   evidence: string
   details: { title: string; text: string }[]
-  tags: string[]
+  tags?: string[]
   videos?: ProjectVideo[]
   funnel?: string[]
+  demo?: ProjectImage
+  link?: { href: string; label: string }
 }
 
 export const projects: Project[] = [
@@ -70,8 +81,19 @@ export const projects: Project[] = [
     ],
     tags: ['Claude Code', 'Codex', 'Remotion'],
     videos: [
-      { youtubeId: '5sl3B5qGnkc', title: `Short на ${shortViews} просмотров` },
+      {
+        youtubeId: '5sl3B5qGnkc',
+        title: `${shortViews} просмотров`,
+        proof: {
+          asset: 'short-views',
+          width: 176,
+          height: 96,
+          alt: `Просмотры — ${shortViews}`,
+          caption: 'YouTube Studio',
+        },
+      },
       { youtubeId: 'c6sy-aiNXQI', title: 'Пример визуала' },
+      { youtubeId: 'bjBYADCHgmY', title: 'Второй пример визуала' },
     ],
   },
   {
@@ -97,6 +119,46 @@ export const projects: Project[] = [
     ],
     tags: ['Salebot', 'n8n', 'Grok'],
     funnel: ['Источник', 'Подписка', 'Сообщение бота', 'Лид'],
+  },
+  {
+    id: 'neurostream',
+    title: 'Нейростример',
+    category: 'AI',
+    art: 0,
+    summary: 'Прототип голосовых ответов на сообщения чата в прямом эфире.',
+    evidence: 'Кадр из демо',
+    details: [
+      {
+        title: 'Прототип',
+        text: 'Собрал прототип нейростримера, который отвечает на сообщения чата голосом в эфире. Python-бот принимает сообщения, модель через LiteLLM формирует ответ, а ElevenLabs озвучивает его. Звук выводится в стрим через виртуальное аудиоустройство.',
+      },
+    ],
+    tags: ['Python', 'LiteLLM', 'ElevenLabs'],
+    demo: {
+      asset: 'neurostream-demo',
+      width: 1089,
+      height: 617,
+      alt: 'Аватар нейростримера и игровая сцена с чатом',
+      caption: 'Кадр из демо. Сообщения в чате сгенерированы ботом',
+    },
+  },
+  {
+    id: 'atlas-integration',
+    title: 'Атлас × ludasmokot',
+    category: 'Интеграции',
+    art: 3,
+    summary: 'Интеграция для «Атласа» в Instagram.',
+    evidence: 'Reel в Instagram',
+    details: [
+      {
+        title: 'Мой вклад',
+        text: 'Курировал интеграцию «Атласа» с ludasmokot.',
+      },
+    ],
+    link: {
+      href: 'https://www.instagram.com/reel/DI0of5SIzoZ/',
+      label: 'Смотреть Reel',
+    },
   },
 ]
 
@@ -128,6 +190,7 @@ export const history: WorkEntry[] = [
       'Вёл Instagram, писал сценарии, снимал и монтировал Reels.',
       'Готовил визуалы в Figma и координировал интеграции с блогерами для продвижения маршрутов.',
     ],
+    projectIds: ['atlas-integration'],
   },
   {
     period: 'Авг 2024 — апр 2025',

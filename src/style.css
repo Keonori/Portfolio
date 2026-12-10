@@ -1099,6 +1099,26 @@ footer {
 .tags span {
   font-size: 11px;
 }
+.case-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #aebeff3b;
+  border-radius: 12px;
+}
+.case-image figcaption {
+  margin-top: 6px;
+  color: #b7c1d9;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.case-demo {
+  margin-top: 16px;
+}
+.case-link {
+  margin-top: 18px;
+  width: fit-content;
+}
 .case-videos {
   margin-top: 22px;
 }
@@ -1108,8 +1128,23 @@ footer {
   gap: 20px 14px;
   margin-top: 10px;
 }
+.case-video-slot {
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  min-width: 0;
+}
+.case-video-featured {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  gap: 14px;
+}
+.case-video-proof {
+  width: min(100%, 176px);
+  margin-top: 25px;
+  justify-self: start;
+}
 .case-video {
-  justify-self: center;
   width: min(100%, 240px);
   color: #ced2df;
   font-size: 13px;
@@ -1370,6 +1405,19 @@ footer {
   }
   .detail-text {
     padding: 18px;
+  }
+  .case-video-featured {
+    grid-template-columns: minmax(0, 1fr) clamp(86px, 26vw, 176px);
+    gap: 10px;
+  }
+}
+@media (max-width: 375px) {
+  .case-video-featured {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .case-video-proof {
+    margin-top: 0;
+    justify-self: center;
   }
 }
 @media (prefers-reduced-motion: reduce) {
