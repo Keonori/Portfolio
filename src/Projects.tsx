@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { m } from 'framer-motion'
-import { ArrowUpRight, X } from 'lucide-react'
-import { projects, type ProjectCategory } from './content'
+import { ArrowRight, ArrowUpRight, Play, X } from 'lucide-react'
+import {
+  projects,
+  type Project,
+  type ProjectCategory,
+  type ProjectId,
+  type ProjectVideo,
+} from './content'
 import { media, press } from './motion'
 
-const categories: ('Все' | ProjectCategory)[] = [
+type ProjectFilter = 'Все' | ProjectCategory
+const categories: ProjectFilter[] = [
   'Все',
-  'Контент',
-  'AI',
-  'Influence',
+  ...new Set(projects.map((project) => project.category)),
 ]
 
 function ProjectArt({ index }: { index: number }) {
@@ -29,9 +34,62 @@ function ProjectArt({ index }: { index: number }) {
   )
 }
 
-function Details({ index, close }: { index: number; close: () => void }) {
+function CaseVideos({ videos }: { videos: ProjectVideo[] }) {
+  const [activeVideo, setActiveVideo] = useState<string | null>(null)
+  const player = useRef<HTMLIFrameElement>(null)
+
+  useEffect(() => {
+    player.current?.focus({ preventScroll: true })
+  }, [activeVideo])
+
+  return (
+    <section className="case-videos" aria-labelledby="case-videos-heading">
+      <h3 id="case-videos-heading">Примеры видео</h3>
+      <div className="case-video-grid">
+        {videos.map(({ youtubeId, title }) => (
+          <figure className="case-video" key={youtubeId}>
+            <figcaption>{title}</figcaption>
+            <div className="case-video-frame">
+              {activeVideo === youtubeId ? (
+                <iframe
+                  ref={player}
+                  src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&playsinline=1`}
+                  title={title}
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              ) : (
+                <button
+                  type="button"
+                  className="case-video-play"
+                  aria-label={`Смотреть «${title}»`}
+                  onClick={() => setActiveVideo(youtubeId)}
+                >
+                  <span className="glass circle" aria-hidden="true">
+                    <Play size={19} />
+                  </span>
+                  Смотреть
+                </button>
+              )}
+            </div>
+            <a
+              href={`https://www.youtube.com/shorts/${youtubeId}`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Открыть «${title}» на YouTube`}
+            >
+              Открыть на YouTube <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Details({ project, close }: { project: Project; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const project = projects[index]
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
@@ -62,10 +120,7 @@ function Details({ index, close }: { index: number; close: () => void }) {
           e.currentTarget.close()
       }}
     >
-      <m.article initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="modal-art">
-          <ProjectArt index={index} />
-        </div>
+      <div className="detail-controls">
         <m.button
           {...press}
           className="glass circle close"
@@ -74,40 +129,56 @@ function Details({ index, close }: { index: number; close: () => void }) {
         >
           <X size={20} />
         </m.button>
+      </div>
+      <m.article initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+        <div className="modal-art">
+          <ProjectArt index={project.art} />
+        </div>
         <div className="detail-text">
-          <span className="micro">{project.brand}</span>
           <h2 id="modal-title">{project.title}</h2>
-          <p className="role">
-            {project.role} · {project.date}
-          </p>
-          {project.details.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
+          <dl className="case-details">
+            {project.details.map(({ title, text }) => (
+              <div key={title}>
+                <dt>{title}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+          {project.funnel && (
+            <ol
+              className="funnel-flow"
+              aria-label="Схема Telegram-воронки"
+              role="list"
+            >
+              {project.funnel.map((step, index) => (
+                <li key={step}>
+                  {index > 0 && <ArrowRight size={14} aria-hidden="true" />}
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          )}
           <div className="tags">
             {project.tags.map((t) => (
               <span key={t}>{t}</span>
             ))}
           </div>
-          {project.url && (
-            <m.a
-              {...press}
-              className="glass action"
-              href={project.url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Сайт компании <ArrowUpRight size={16} />
-            </m.a>
-          )}
+          {project.videos && <CaseVideos videos={project.videos} />}
         </div>
       </m.article>
     </dialog>
   )
 }
 
-export function Projects() {
-  const [filter, setFilter] = useState<(typeof categories)[number]>('Все')
-  const [selected, setSelected] = useState<number | null>(null)
+export function Projects({
+  selected,
+  onSelect,
+}: {
+  selected: ProjectId | null
+  onSelect: (id: ProjectId | null) => void
+}) {
+  const [filter, setFilter] = useState<ProjectFilter>('Все')
+  const selectedProject = projects.find((project) => project.id === selected)
   return (
     <section
       id="projects"
@@ -116,9 +187,9 @@ export function Projects() {
     >
       <div className="section-head">
         <h2 id="projects-heading">
-          Избранные проекты<span>.</span>
+          Избранные кейсы<span>.</span>
         </h2>
-        <div className="switch glass" role="group" aria-label="Фильтр проектов">
+        <div className="switch glass" role="group" aria-label="Фильтр кейсов">
           {categories.map((f) => (
             <m.button
               {...press}
@@ -134,41 +205,44 @@ export function Projects() {
       </div>
       <div className="project-grid">
         {projects.map(
-          (p, i) =>
+          (p) =>
             (filter === 'Все' || filter === p.category) && (
               <m.article
-                key={p.title}
+                key={p.id}
                 whileHover={{ y: -4 }}
                 whileTap={{ scale: 0.99 }}
-                className={'project glass card-' + i}
+                className={'project glass card-' + p.art}
               >
-                <ProjectArt index={i} />
+                <ProjectArt index={p.art} />
                 <div className="project-top">
-                  <span className="category">{p.label}</span>
-                  <span className="corner">
+                  <span className="category">{p.category}</span>
+                  <span className="corner" aria-hidden="true">
                     <ArrowUpRight size={17} />
                   </span>
                 </div>
                 <div className="project-copy">
-                  <span className="micro">{p.brand}</span>
                   <h3>
                     <button
                       className="project-open"
-                      onClick={() => setSelected(i)}
+                      onClick={() => onSelect(p.id)}
                       aria-haspopup="dialog"
                     >
                       {p.title}
                     </button>
                   </h3>
                   <p>{p.summary}</p>
-                  <small>{p.metric}</small>
+                  <small>{p.evidence}</small>
                 </div>
               </m.article>
             ),
         )}
       </div>
-      {selected !== null && (
-        <Details index={selected} close={() => setSelected(null)} />
+      {selectedProject && (
+        <Details
+          key={selectedProject.id}
+          project={selectedProject}
+          close={() => onSelect(null)}
+        />
       )}
     </section>
   )

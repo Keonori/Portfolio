@@ -18,7 +18,7 @@ import { press } from './motion'
 
 export const sections = [
   { id: 'home', title: 'Главная', icon: House },
-  { id: 'projects', title: 'Проекты', icon: FolderClosed },
+  { id: 'projects', title: 'Кейсы', icon: FolderClosed },
   { id: 'skills', title: 'Навыки', icon: Layers3 },
   { id: 'experience', title: 'Опыт', icon: BriefcaseBusiness },
   { id: 'contacts', title: 'Контакты', icon: Send },

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { m } from 'framer-motion'
 import { ChevronDown, GraduationCap, Languages } from 'lucide-react'
-import { history, skills } from './content'
+import { history, projects, skills, type ProjectId } from './content'
 import { press } from './motion'
 
 type SkillGroup = keyof typeof skills
@@ -53,7 +53,11 @@ export function Skills() {
   )
 }
 
-export function Experience() {
+export function Experience({
+  onOpenProject,
+}: {
+  onOpenProject: (id: ProjectId) => void
+}) {
   const [expanded, setExpanded] = useState<number | null>(0)
   return (
     <section
@@ -67,7 +71,7 @@ export function Experience() {
         </h2>
       </div>
       <div className="work-list glass">
-        {history.map(({ period, company, role, description }, i) => (
+        {history.map(({ period, company, role, tasks, projectIds }, i) => (
           <div className="work" key={company}>
             <h3>
               <m.button
@@ -89,8 +93,38 @@ export function Experience() {
                 </m.span>
               </m.button>
             </h3>
-            <div id={'work-' + i} hidden={expanded !== i}>
-              <p>{description}</p>
+            <div
+              id={'work-' + i}
+              className="work-details"
+              hidden={expanded !== i}
+            >
+              <ul className="work-tasks">
+                {tasks.map((task) => (
+                  <li key={task}>{task}</li>
+                ))}
+              </ul>
+              {projectIds && (
+                <ul
+                  className="work-projects"
+                  aria-label="Связанные кейсы"
+                  role="list"
+                >
+                  {projects
+                    .filter(({ id }) => projectIds.includes(id))
+                    .map(({ id, title }) => (
+                      <li key={id}>
+                        <m.button
+                          {...press}
+                          type="button"
+                          aria-haspopup="dialog"
+                          onClick={() => onOpenProject(id)}
+                        >
+                          {title}
+                        </m.button>
+                      </li>
+                    ))}
+                </ul>
+              )}
             </div>
           </div>
         ))}
@@ -101,15 +135,16 @@ export function Experience() {
           <div>
             <h3>Образование</h3>
             <strong>Бизнес-информатика</strong>
-            <p>РЭУ им. Г. В. Плеханова, Минский филиал · 2024</p>
+            <p>Неоконченное высшее</p>
+            <p>РЭУ им. Г. В. Плеханова, Минский филиал</p>
           </div>
         </article>
         <article className="glass qualification">
           <Languages size={24} />
           <div>
             <h3>Языки</h3>
-            <strong>Английский · C1</strong>
-            <p>Русский — родной</p>
+            <strong>Русский — родной</strong>
+            <p>Английский</p>
           </div>
         </article>
       </div>
