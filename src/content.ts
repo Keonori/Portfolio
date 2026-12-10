@@ -24,10 +24,16 @@ export const shortViews = '115,7 тыс.'
 export type ProjectId =
   | 'ai-video'
   | 'telegram-funnels'
-  | 'atlas-integration'
-  | 'zorka-campaigns'
+  | 'influence'
+  | 'smm'
   | 'neurostream'
 export type ProjectCategory = 'AI' | 'Контент' | 'Инфлюенс'
+export type InfluenceTopic = 'atlas' | 'zorka' | 'advy'
+export type SmmTopic = 'atlas' | 'fungi' | 'brawlhalla' | 'skybreakers'
+export type ProjectTarget =
+  | { id: ProjectId }
+  | { id: 'influence'; topic: InfluenceTopic }
+  | { id: 'smm'; topic: SmmTopic }
 
 export type ProjectImage = {
   asset: string
@@ -44,6 +50,8 @@ export type ProjectVideo = {
   proof?: ProjectImage
 }
 
+export type ProjectFact = { title: string; text: string }
+
 export interface Project {
   id: ProjectId
   title: string
@@ -51,12 +59,11 @@ export interface Project {
   art: number
   summary: string
   evidence: string
-  details: { title: string; text: string }[]
+  details?: ProjectFact[]
   tags?: string[]
   videos?: ProjectVideo[]
   funnel?: string[]
   demo?: ProjectImage
-  link?: { href: string; label: string; poster: string }
 }
 
 export const projects: Project[] = [
@@ -136,45 +143,20 @@ export const projects: Project[] = [
     funnel: ['Источник', 'Подписка', 'Сообщение бота', 'Лид'],
   },
   {
-    id: 'atlas-integration',
-    title: 'Атлас × ludasmokot',
+    id: 'influence',
+    title: 'Influence Marketing',
     category: 'Инфлюенс',
     art: 3,
-    summary: 'Интеграция для «Атласа» в Instagram.',
-    evidence: 'Reel в Instagram',
-    details: [
-      {
-        title: 'Мой вклад',
-        text: 'Курировал интеграцию «Атласа» с ludasmokot.',
-      },
-    ],
-    link: {
-      href: 'https://www.instagram.com/reel/DI0of5SIzoZ/',
-      label: 'Смотреть Reel',
-      poster: 'atlas-reel-cover',
-    },
+    summary: 'Подбор авторов, медиапланы и сопровождение интеграций.',
+    evidence: 'Атлас, Zorka.Agency, Advy AI',
   },
   {
-    id: 'zorka-campaigns',
-    title: 'Игровые кампании Zorka.Agency',
-    category: 'Инфлюенс',
+    id: 'smm',
+    title: 'SMM и сообщества',
+    category: 'Контент',
     art: 4,
-    summary: 'На позиции trainee собирал медиапланы, подбирал авторов и локализовал брифы для игровых интеграций.',
-    evidence: 'Медиаплан MONOPOLY GO! и бриф Dragonheir',
-    details: [
-      {
-        title: 'Медиапланы',
-        text: 'На позиции trainee собирал медиапланы для MONOPOLY GO! и PUBG Mobile. Сравнивал площадки, форматы и аудиторию авторов.',
-      },
-      {
-        title: 'Подбор авторов',
-        text: 'Искал блогеров для коллаборации Mobile Legends: Bang Bang × «Магическая битва». В работе с авторами согласовывал условия и проверял выполнение ТЗ.',
-      },
-      {
-        title: 'Локализация брифов',
-        text: 'Адаптировал брифы для русскоязычных авторов, в том числе презентацию Dragonheir: Silent Gods для интеграции на YouTube.',
-      },
-    ],
+    summary: 'Контент для брендов и игровых сообществ, от сторис до локализации патчноутов.',
+    evidence: 'Посты «Атласа» и FUNGI Studio, перевод для Brawlhalla RU',
   },
   {
     id: 'neurostream',
@@ -209,7 +191,7 @@ type WorkEntry = {
   company: string
   role: string
   tasks: string[]
-  projectIds?: ProjectId[]
+  projects?: ProjectTarget[]
 }
 
 export const history: WorkEntry[] = [
@@ -222,7 +204,7 @@ export const history: WorkEntry[] = [
       'Проверяю Telegram-цепочки и сверяю конверсию по гео и источникам.',
       'Делаю короткие видео и участвую в разработке системы видеопродакшна.',
     ],
-    projectIds: ['ai-video', 'telegram-funnels'],
+    projects: [{ id: 'ai-video' }, { id: 'telegram-funnels' }],
   },
   {
     period: 'Ноя 2024 — авг 2025',
@@ -232,16 +214,17 @@ export const history: WorkEntry[] = [
       'Планировал и адаптировал контент для Instagram и Telegram, снимал и монтировал короткие видео.',
       'Готовил отчёты по контенту и координировал интеграции с блогерами для продвижения маршрутов.',
     ],
-    projectIds: ['atlas-integration'],
+    projects: [{ id: 'influence', topic: 'atlas' }, { id: 'smm', topic: 'atlas' }],
   },
   {
     period: 'Авг 2024 — апр 2025',
     company: 'Advy AI',
     role: 'Influencer Marketing Manager · Part-time',
     tasks: [
-      'Подбирал блогеров, составлял медиапланы и согласовывал условия интеграций.',
+      'Подбирал блогеров и составлял медиапланы для проектов в медицине, FMCG и напитках.',
       'Готовил ТЗ, проверял креативы и контролировал сроки выхода.',
     ],
+    projects: [{ id: 'influence', topic: 'advy' }],
   },
   {
     period: 'Окт 2023 — янв 2024',
@@ -252,7 +235,7 @@ export const history: WorkEntry[] = [
       'Подбирал инфлюенсеров для Mobile Legends × «Магическая битва» и сопровождал интеграции.',
       'Адаптировал брифы на русский язык, в том числе для Dragonheir: Silent Gods, и собирал первичную аналитику.',
     ],
-    projectIds: ['zorka-campaigns'],
+    projects: [{ id: 'influence', topic: 'zorka' }],
   },
   {
     period: 'Фев 2023 — сен 2023',
@@ -262,6 +245,7 @@ export const history: WorkEntry[] = [
       'Вёл соцсети школы 2D/3D-графики и геймдева, писал посты и анонсы курсов.',
       'Готовил экспертные материалы и визуалы с преподавателями и художниками.',
     ],
+    projects: [{ id: 'smm', topic: 'fungi' }],
   },
   {
     period: 'Сен 2022 — авг 2023',
@@ -271,6 +255,7 @@ export const history: WorkEntry[] = [
       'Вёл русско- и англоязычные сообщества SkyBreakers.io в Discord и Telegram.',
       'Составлял контент-планы, писал патчноуты и гайды, передавал отзывы и баг-репорты разработчикам.',
     ],
+    projects: [{ id: 'smm', topic: 'skybreakers' }],
   },
 ]
 

@@ -1,15 +1,18 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { m } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, FileText, Play, Table2, X } from 'lucide-react'
 import {
-  projects,
-  type Project,
-  type ProjectCategory,
-  type ProjectId,
-  type ProjectImage,
-  type ProjectVideo,
-} from './content'
+  Component,
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+import { m } from 'framer-motion'
+import { ArrowUpRight, X } from 'lucide-react'
+import { projects, type Project, type ProjectCategory, type ProjectTarget } from './content'
 import { media, press } from './motion'
+
+const ProjectDetails = lazy(() => import('./ProjectDetails'))
 
 type ProjectFilter = 'Все' | ProjectCategory
 const categories: ProjectFilter[] = [
@@ -17,186 +20,70 @@ const categories: ProjectFilter[] = [
   ...new Set(projects.map((project) => project.category)),
 ]
 
-function ProjectArt({ index }: { index: number }) {
+function ProjectArt({ index, eager = false }: { index: number; eager?: boolean }) {
+  const art = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(
+    eager || typeof IntersectionObserver === 'undefined',
+  )
+
+  useEffect(() => {
+    if (visible || !art.current) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        setVisible(true)
+        observer.disconnect()
+      },
+      { rootMargin: '64px' },
+    )
+    observer.observe(art.current)
+    return () => observer.disconnect()
+  }, [visible])
+
   return (
-    <div className={'art art-' + index} aria-hidden="true">
+    <div ref={art} className={'art art-' + index} aria-hidden="true">
       <i className="art-grid" />
       <i className="art-ring" />
       <i className="art-ring second" />
-      <img
-        src={media('case-' + index)}
-        loading="lazy"
-        decoding="async"
-        width="660"
-        height="480"
-        alt=""
-      />
+      {visible && (
+        <img
+          src={media('case-' + index)}
+          decoding="async"
+          width="660"
+          height="480"
+          alt=""
+        />
+      )}
     </div>
   )
 }
 
-function CaseImage({
-  image,
-  className,
+class DetailsBoundary extends Component<
+  { children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    return this.state.failed ? (
+      <p className="case-loading" role="alert">Кейс не загрузился. Обнови страницу.</p>
+    ) : this.props.children
+  }
+}
+
+function Details({
+  project,
+  selection,
+  close,
 }: {
-  image: ProjectImage
-  className: string
+  project: Project
+  selection: ProjectTarget
+  close: () => void
 }) {
-  const { asset, width, height, alt, caption } = image
-  return (
-    <figure className={'case-image ' + className}>
-      <img
-        src={media(asset)}
-        width={width}
-        height={height}
-        alt={alt}
-        decoding="async"
-      />
-      <figcaption>{caption}</figcaption>
-    </figure>
-  )
-}
-
-function VideoPoster({ asset, children }: { asset: string; children: ReactNode }) {
-  return (
-    <>
-      <img
-        className="case-video-poster"
-        src={media(asset)}
-        width="360"
-        height="640"
-        loading="lazy"
-        decoding="async"
-        alt=""
-      />
-      <span className="case-video-action glass">{children}</span>
-    </>
-  )
-}
-
-function CaseVideos({ videos }: { videos: ProjectVideo[] }) {
-  const [activeVideo, setActiveVideo] = useState<string | null>(null)
-  const player = useRef<HTMLIFrameElement>(null)
-
-  useEffect(() => {
-    player.current?.focus({ preventScroll: true })
-  }, [activeVideo])
-
-  return (
-    <section className="case-videos" aria-labelledby="case-videos-heading">
-      <h3 id="case-videos-heading">Примеры видео</h3>
-      <div className="case-video-grid">
-        {videos.map(({ youtubeId, title, poster, proof }) => (
-          <div
-            className={'case-video-slot' + (proof ? ' case-video-featured' : '')}
-            key={youtubeId}
-          >
-            <figure className="case-video">
-              <figcaption>{title}</figcaption>
-              <div className="case-video-frame">
-                {activeVideo === youtubeId ? (
-                  <iframe
-                    ref={player}
-                    src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&playsinline=1`}
-                    title={title}
-                    allow="autoplay; encrypted-media; picture-in-picture"
-                    allowFullScreen
-                    referrerPolicy="strict-origin-when-cross-origin"
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    className="case-video-play"
-                    aria-label={`Смотреть «${title}»`}
-                    onClick={() => setActiveVideo(youtubeId)}
-                  >
-                    <VideoPoster asset={poster}>
-                      <Play size={16} aria-hidden="true" /> Смотреть
-                    </VideoPoster>
-                  </button>
-                )}
-              </div>
-              <a
-                href={`https://www.youtube.com/shorts/${youtubeId}`}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Открыть «${title}» на YouTube`}
-              >
-                Открыть на YouTube <ArrowUpRight size={13} aria-hidden="true" />
-              </a>
-            </figure>
-            {proof && <CaseImage image={proof} className="case-video-proof" />}
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function ZorkaSamples() {
-  return (
-    <section className="case-samples" aria-labelledby="zorka-samples-heading">
-      <h3 id="zorka-samples-heading">Примеры материалов</h3>
-      <figure className="case-sample glass">
-        <figcaption className="sample-heading">
-          <Table2 size={21} aria-hidden="true" />
-          <div>
-            <span>Структура медиаплана</span>
-            <strong>MONOPOLY GO!</strong>
-          </div>
-        </figcaption>
-        <table className="sample-table" aria-label="Площадки и форматы для MONOPOLY GO!">
-          <thead>
-            <tr>
-              <th scope="col">Площадка</th>
-              <th scope="col">Формат</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">YouTube</th>
-              <td>Интеграция в видео</td>
-            </tr>
-            <tr>
-              <th scope="row">Instagram</th>
-              <td>Сторис</td>
-            </tr>
-            <tr>
-              <th scope="row">Twitch</th>
-              <td>Стрим с чат-ботом и баннером</td>
-            </tr>
-          </tbody>
-        </table>
-        <p>Сравнивал географию и состав аудитории, вовлечённость, прогноз просмотров и CPM.</p>
-      </figure>
-      <figure className="case-sample glass">
-        <figcaption className="sample-heading">
-          <FileText size={21} aria-hidden="true" />
-          <div>
-            <span>Структура брифа на русском</span>
-            <strong>Dragonheir: Silent Gods</strong>
-          </div>
-        </figcaption>
-        <dl className="sample-brief">
-          <div>
-            <dt>Формат</dt>
-            <dd>Как встроить интеграцию в ролик и показать геймплей.</dd>
-          </div>
-          <div>
-            <dt>Тезисы</dt>
-            <dd>Особенности игры и призыв к действию в стиле автора.</dd>
-          </div>
-          <div>
-            <dt>Согласование</dt>
-            <dd>Черновик интеграции на проверку до публикации.</dd>
-          </div>
-        </dl>
-      </figure>
-    </section>
-  )
-}
-
-function Details({ project, close }: { project: Project; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current
@@ -240,56 +127,17 @@ function Details({ project, close }: { project: Project; close: () => void }) {
       </div>
       <m.article initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <div className="modal-art">
-          <ProjectArt index={project.art} />
+          <ProjectArt index={project.art} eager />
         </div>
         <div className="detail-text">
           <h2 id="modal-title">{project.title}</h2>
-          <dl className="case-details">
-            {project.details.map(({ title, text }) => (
-              <div key={title}>
-                <dt>{title}</dt>
-                <dd>{text}</dd>
-              </div>
-            ))}
-          </dl>
-          {project.id === 'zorka-campaigns' && <ZorkaSamples />}
-          {project.funnel && (
-            <ol
-              className="funnel-flow"
-              aria-label="Схема Telegram-воронки"
-              role="list"
+          <DetailsBoundary>
+            <Suspense
+              fallback={<p className="case-loading" role="status">Загружаю кейс…</p>}
             >
-              {project.funnel.map((step, index) => (
-                <li key={step}>
-                  {index > 0 && <ArrowRight size={14} aria-hidden="true" />}
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-          {project.demo && <CaseImage image={project.demo} className="case-demo" />}
-          {project.tags && (
-            <div className="tags">
-              {project.tags.map((t) => (
-                <span key={t}>{t}</span>
-              ))}
-            </div>
-          )}
-          {project.videos && <CaseVideos videos={project.videos} />}
-          {project.link && (
-            <div className="case-reel case-video-frame">
-              <a
-                className="case-video-play"
-                href={project.link.href}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <VideoPoster asset={project.link.poster}>
-                  {project.link.label} <ArrowUpRight size={16} aria-hidden="true" />
-                </VideoPoster>
-              </a>
-            </div>
-          )}
+              <ProjectDetails project={project} selection={selection} />
+            </Suspense>
+          </DetailsBoundary>
         </div>
       </m.article>
     </dialog>
@@ -300,11 +148,11 @@ export function Projects({
   selected,
   onSelect,
 }: {
-  selected: ProjectId | null
-  onSelect: (id: ProjectId | null) => void
+  selected: ProjectTarget | null
+  onSelect: (selection: ProjectTarget | null) => void
 }) {
   const [filter, setFilter] = useState<ProjectFilter>('Все')
-  const selectedProject = projects.find((project) => project.id === selected)
+  const selectedProject = projects.find((project) => project.id === selected?.id)
   return (
     <section
       id="projects"
@@ -323,7 +171,7 @@ export function Projects({
               onClick={() => setFilter(f)}
               aria-pressed={filter === f}
             >
-              {filter === f && <m.i layoutId="filter" />}
+              {filter === f && <i />}
               <span>{f}</span>
             </m.button>
           ))}
@@ -350,7 +198,7 @@ export function Projects({
                   <h3>
                     <button
                       className="project-open"
-                      onClick={() => onSelect(p.id)}
+                      onClick={() => onSelect({ id: p.id })}
                       aria-haspopup="dialog"
                     >
                       {p.title}
@@ -363,10 +211,11 @@ export function Projects({
             ),
         )}
       </div>
-      {selectedProject && (
+      {selected && selectedProject && (
         <Details
           key={selectedProject.id}
           project={selectedProject}
+          selection={selected}
           close={() => onSelect(null)}
         />
       )}
