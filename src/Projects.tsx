@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { m } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Play, X } from 'lucide-react'
 import {
@@ -57,6 +57,23 @@ function CaseImage({
   )
 }
 
+function VideoPoster({ asset, children }: { asset: string; children: ReactNode }) {
+  return (
+    <>
+      <img
+        className="case-video-poster"
+        src={media(asset)}
+        width="360"
+        height="640"
+        loading="lazy"
+        decoding="async"
+        alt=""
+      />
+      <span className="case-video-action glass">{children}</span>
+    </>
+  )
+}
+
 function CaseVideos({ videos }: { videos: ProjectVideo[] }) {
   const [activeVideo, setActiveVideo] = useState<string | null>(null)
   const player = useRef<HTMLIFrameElement>(null)
@@ -69,7 +86,7 @@ function CaseVideos({ videos }: { videos: ProjectVideo[] }) {
     <section className="case-videos" aria-labelledby="case-videos-heading">
       <h3 id="case-videos-heading">Примеры видео</h3>
       <div className="case-video-grid">
-        {videos.map(({ youtubeId, title, proof }) => (
+        {videos.map(({ youtubeId, title, poster, proof }) => (
           <div
             className={'case-video-slot' + (proof ? ' case-video-featured' : '')}
             key={youtubeId}
@@ -93,10 +110,9 @@ function CaseVideos({ videos }: { videos: ProjectVideo[] }) {
                     aria-label={`Смотреть «${title}»`}
                     onClick={() => setActiveVideo(youtubeId)}
                   >
-                    <span className="glass circle" aria-hidden="true">
-                      <Play size={19} />
-                    </span>
-                    Смотреть
+                    <VideoPoster asset={poster}>
+                      <Play size={16} aria-hidden="true" /> Смотреть
+                    </VideoPoster>
                   </button>
                 )}
               </div>
@@ -197,15 +213,18 @@ function Details({ project, close }: { project: Project; close: () => void }) {
           )}
           {project.videos && <CaseVideos videos={project.videos} />}
           {project.link && (
-            <m.a
-              {...press}
-              className="glass action case-link"
-              href={project.link.href}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {project.link.label} <ArrowUpRight size={16} aria-hidden="true" />
-            </m.a>
+            <div className="case-reel case-video-frame">
+              <a
+                className="case-video-play"
+                href={project.link.href}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <VideoPoster asset={project.link.poster}>
+                  {project.link.label} <ArrowUpRight size={16} aria-hidden="true" />
+                </VideoPoster>
+              </a>
+            </div>
           )}
         </div>
       </m.article>

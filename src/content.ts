@@ -35,6 +35,7 @@ export type ProjectImage = {
 export type ProjectVideo = {
   youtubeId: string
   title: string
+  poster: string
   proof?: ProjectImage
 }
 
@@ -50,7 +51,7 @@ export interface Project {
   videos?: ProjectVideo[]
   funnel?: string[]
   demo?: ProjectImage
-  link?: { href: string; label: string }
+  link?: { href: string; label: string; poster: string }
 }
 
 export const projects: Project[] = [
@@ -84,6 +85,7 @@ export const projects: Project[] = [
       {
         youtubeId: '5sl3B5qGnkc',
         title: `${shortViews} просмотров`,
+        poster: 'short-main-cover',
         proof: {
           asset: 'short-views',
           width: 176,
@@ -92,8 +94,16 @@ export const projects: Project[] = [
           caption: 'YouTube Studio',
         },
       },
-      { youtubeId: 'c6sy-aiNXQI', title: 'Пример визуала' },
-      { youtubeId: 'bjBYADCHgmY', title: 'Второй пример визуала' },
+      {
+        youtubeId: 'c6sy-aiNXQI',
+        title: 'Пример визуала',
+        poster: 'short-visual-1-cover',
+      },
+      {
+        youtubeId: 'bjBYADCHgmY',
+        title: 'Второй пример визуала',
+        poster: 'short-visual-2-cover',
+      },
     ],
   },
   {
@@ -158,6 +168,7 @@ export const projects: Project[] = [
     link: {
       href: 'https://www.instagram.com/reel/DI0of5SIzoZ/',
       label: 'Смотреть Reel',
+      poster: 'atlas-reel-cover',
     },
   },
 ]
