@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { m } from 'framer-motion'
 import { ChevronDown, GraduationCap, Languages } from 'lucide-react'
-import { history, projects, skills, type ProjectId } from './content'
+import { history, projects, skills, type ProjectTarget } from './content'
 import { press } from './motion'
 
 type SkillGroup = keyof typeof skills
@@ -30,7 +30,7 @@ export function Skills() {
               key={key}
               onClick={() => setGroup(key)}
             >
-              {group === key && <m.i layoutId="skill-tab" />}
+              {group === key && <i />}
               <span>{key}</span>
             </m.button>
           ))}
@@ -56,7 +56,7 @@ export function Skills() {
 export function Experience({
   onOpenProject,
 }: {
-  onOpenProject: (id: ProjectId) => void
+  onOpenProject: (selection: ProjectTarget) => void
 }) {
   const [expanded, setExpanded] = useState<number | null>(0)
   return (
@@ -71,7 +71,7 @@ export function Experience({
         </h2>
       </div>
       <div className="work-list glass">
-        {history.map(({ period, company, role, tasks, projectIds }, i) => (
+        {history.map(({ period, company, role, tasks, projects: caseTargets }, i) => (
           <div className="work" key={company}>
             <h3>
               <m.button
@@ -103,26 +103,28 @@ export function Experience({
                   <li key={task}>{task}</li>
                 ))}
               </ul>
-              {projectIds && (
+              {caseTargets && (
                 <ul
                   className="work-projects"
                   aria-label="Связанные кейсы"
                   role="list"
                 >
-                  {projects
-                    .filter(({ id }) => projectIds.includes(id))
-                    .map(({ id, title }) => (
-                      <li key={id}>
+                  {caseTargets.map((target) => {
+                    const project = projects.find(({ id }) => id === target.id)
+                    if (!project) return null
+                    return (
+                      <li key={project.id}>
                         <m.button
                           {...press}
                           type="button"
                           aria-haspopup="dialog"
-                          onClick={() => onOpenProject(id)}
+                          onClick={() => onOpenProject(target)}
                         >
-                          {title}
+                          {project.title}
                         </m.button>
                       </li>
-                    ))}
+                    )
+                  })}
                 </ul>
               )}
             </div>

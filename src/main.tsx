@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { LazyMotion, MotionConfig, m } from 'framer-motion'
 import { ArrowDown, Download, Eye, Send } from 'lucide-react'
-import { contacts, shortViews, type ProjectId } from './content'
+import { contacts, shortViews, type ProjectTarget } from './content'
 import { press, spring } from './motion'
 import { Contacts, Dock, sections, useContactCopy } from './ContactDock'
 import { AmbientBackground } from './AmbientBackground'
@@ -12,7 +12,6 @@ import { useViewportPointer, type ViewportPointer } from './useViewportPointer'
 import { HeroPortrait } from './HeroPortrait'
 import { Projects } from './Projects'
 import { Experience, Skills } from './Career'
-import { Smm } from './Smm'
 import './style.css'
 
 const loadMotion = () => import('./features').then((module) => module.default)
@@ -105,7 +104,7 @@ function Hero({ pointer }: { pointer: ViewportPointer }) {
 }
 
 function App() {
-  const [selectedProject, setSelectedProject] = useState<ProjectId | null>(null)
+  const [selectedProject, setSelectedProject] = useState<ProjectTarget | null>(null)
   const pointer = useViewportPointer()
   const page = useGlassLighting()
   const feedback = useContactCopy()
@@ -150,7 +149,6 @@ function App() {
           <main id="main">
             <Hero pointer={pointer} />
             <Projects selected={selectedProject} onSelect={setSelectedProject} />
-            <Smm />
             <Skills />
             <Experience onOpenProject={setSelectedProject} />
             <Contacts copy={feedback.copy} />
