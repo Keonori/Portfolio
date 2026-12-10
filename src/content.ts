@@ -19,160 +19,176 @@ export const contacts = [
   },
 ] as const
 
-export type ProjectCategory = 'Контент' | 'AI' | 'Influence'
+export const shortViews = '115 тыс.'
+
+export type ProjectId = 'ai-video' | 'telegram-funnels'
+export type ProjectCategory = 'AI' | 'Контент'
+
+export type ProjectVideo = {
+  youtubeId: string
+  title: string
+}
 
 export interface Project {
+  id: ProjectId
   title: string
   category: ProjectCategory
-  label: string
-  brand: string
-  metric: string
+  art: number
   summary: string
-  role: string
-  date: string
-  details: string[]
+  evidence: string
+  details: { title: string; text: string }[]
   tags: string[]
-  url?: string
+  videos?: ProjectVideo[]
+  funnel?: string[]
 }
 
 export const projects: Project[] = [
   {
-    title: 'Контент для iGaming',
-    category: 'Контент',
-    label: 'iGaming',
-    brand: 'Международный продукт · NDA',
-    metric: '12 рынков ЕС',
-    summary: 'Контент-стратегия и локализация на десять языков.',
-    role: 'Content Lead / Copywriter',
-    date: 'С сентября 2025',
-    details: [
-      'Курирую контент для PWA, Telegram Mini App и Chrome-расширения. Веду Telegram, X, Instagram, TikTok, YouTube Shorts и Reddit. Адаптирую тексты под локальный сленг и правила сообществ.',
-      'Пишу сценарии турниров, квизов и цепочек возврата через push, in-app и Telegram. Тестирую тексты в пушах и попапах для роста Reg2Dep и LTV.',
-      'С помощью AI и Google Apps Script ускорил выпуск визуалов и раскадровок в три раза. Ролики собирают 50 000+ органических просмотров, отдельный кейс с Claude Code — более 60 000.',
-    ],
-    tags: ['Retention', 'SMM', 'Локализация'],
-  },
-  {
-    title: 'AI-стример',
+    id: 'ai-video',
+    title: 'AI-видеопродакшн',
     category: 'AI',
-    label: 'AI / R&D',
-    brand: 'Собственный прототип',
-    metric: 'OpenRouter × ElevenLabs',
-    summary: 'Генерация живых реакций и голоса для игровых стримов.',
-    role: 'Автор прототипа',
-    date: 'В рамках iGaming-продукта',
+    art: 1,
+    summary: 'Короткие видео для YouTube. От сценария и визуалов до озвучки, субтитров и сборки.',
+    evidence: `${shortViews} просмотров у одного YouTube Short`,
     details: [
-      'Разработал и запустил прототип AI-стримера с нуля. Скрипт формирует реакции для прямых эфиров и предзаписанных роликов.',
-      'OpenRouter API генерирует текст реакции, а ElevenLabs превращает его в озвучку для игрового контента.',
+      {
+        title: 'Задача',
+        text: 'Подготовить короткие ролики для YouTube Shorts.',
+      },
+      {
+        title: 'Мой вклад',
+        text: 'Писал сценарии, готовил визуалы и озвучку, добавлял субтитры и собирал ролики с Claude Code и Codex.',
+      },
+      {
+        title: 'Результат',
+        text: `Один опубликованный YouTube Short набрал ${shortViews} просмотров.`,
+      },
+      {
+        title: 'Пилот и система продакшна',
+        text: 'Собрал пилот на Remotion с версиями IT, DE и ES. Участвую в создании системы видеопродакшна, которая ещё в разработке.',
+      },
     ],
-    tags: ['OpenRouter API', 'ElevenLabs', 'AI-продакшн'],
+    tags: ['Claude Code', 'Codex', 'Remotion'],
+    videos: [
+      { youtubeId: '5sl3B5qGnkc', title: `Short на ${shortViews} просмотров` },
+      { youtubeId: 'c6sy-aiNXQI', title: 'Пример визуала' },
+    ],
   },
   {
-    title: 'Reels для «Атласа»',
+    id: 'telegram-funnels',
+    title: 'Telegram-воронки и аналитика',
     category: 'Контент',
-    label: 'Social media',
-    brand: 'Atlasbus.by',
-    metric: '×1,5 просмотры и вовлечённость',
-    summary: 'Видео и интеграции с блогерами для продвижения маршрутов.',
-    role: 'SMM-менеджер',
-    date: 'Ноябрь 2024 — август 2025',
+    art: 2,
+    summary: 'Тексты для цепочек и сверка подписок, лидов и конверсии по гео и источникам.',
+    evidence: 'Демо-калькулятор конверсии по источникам',
     details: [
-      'Разработал контент-стратегию Instagram. Писал сценарии, снимал и монтировал Reels, собирал визуалы бренда в Figma.',
-      'Запустил интеграции с блогерами для продвижения маршрутов и прямых продаж билетов. Просмотры Reels и вовлечённость профиля выросли в 1,5 раза.',
+      {
+        title: 'Задача',
+        text: 'Подготовить тексты для воронок и разобраться, из каких источников подписчики доходят до лида.',
+      },
+      {
+        title: 'Мой вклад',
+        text: 'Писал и локализовал посты, push, in-app и сообщения ботов. Проверял цепочки и сверял подписки, лиды и конверсию по гео и источникам.',
+      },
+      {
+        title: 'Что сделал для аналитики',
+        text: 'Предложил считать конверсию отдельно по источникам и сделал демо-калькулятор.',
+      },
     ],
-    tags: ['Instagram', 'Figma', 'Reels'],
-    url: 'https://atlasbus.by',
-  },
-  {
-    title: 'Кампании с блогерами',
-    category: 'Influence',
-    label: 'Influence',
-    brand: 'Advy AI',
-    metric: '4 рынка',
-    summary: 'От медиаплана до выхода рекламной интеграции.',
-    role: 'Influencer Marketing Manager',
-    date: 'Август 2024 — апрель 2025',
-    details: [
-      'Подбирал блогеров для медицины, FMCG и брендов напитков в России, Беларуси, Казахстане и Узбекистане.',
-      'Вёл переговоры, согласовывал стоимость, ставил задачи и проверял креативы. Подбор площадок и торги снизили среднюю стоимость привлечённого лида.',
-      '100% курируемых интеграций вышли в согласованные сроки.',
-    ],
-    tags: ['Media Planning', 'Influence Marketing', 'CPL'],
-    url: 'https://advy.ai',
+    tags: ['Salebot', 'n8n', 'Grok'],
+    funnel: ['Источник', 'Подписка', 'Сообщение бота', 'Лид'],
   },
 ]
 
-export const history = [
+type WorkEntry = {
+  period: string
+  company: string
+  role: string
+  tasks: string[]
+  projectIds?: ProjectId[]
+}
+
+export const history: WorkEntry[] = [
   {
-    period: 'Сен 2025 — сейчас',
+    period: 'С конца сентября 2025',
     company: 'Международная IT / iGaming-компания',
-    role: 'Content Lead / Copywriter · NDA',
-    description:
-      'Веду контент и соцсети на 12 рынках ЕС. Проектирую retention-воронки, ставлю задачи дизайнерам и тестирую креативы. Автоматизирую работу отдела через Apps Script, JavaScript и системные промпты.',
+    role: 'Копирайтер',
+    tasks: [
+      'Пишу и локализую посты, push, in-app и сообщения для ботов.',
+      'Проверяю Telegram-цепочки и сверяю конверсию по гео и источникам.',
+      'Делаю короткие видео и участвую в разработке системы видеопродакшна.',
+    ],
+    projectIds: ['ai-video', 'telegram-funnels'],
   },
   {
     period: 'Ноя 2024 — авг 2025',
     company: 'Атлас',
     role: 'SMM-менеджер',
-    description:
-      'Вёл Instagram, снимал и монтировал Reels, работал с блогерами. Визуалы в Figma и регулярные интеграции помогали продвигать маршруты и продавать билеты. Просмотры Reels и вовлечённость профиля выросли в 1,5 раза.',
+    tasks: [
+      'Вёл Instagram, писал сценарии, снимал и монтировал Reels.',
+      'Готовил визуалы в Figma и координировал интеграции с блогерами для продвижения маршрутов.',
+    ],
   },
   {
     period: 'Авг 2024 — апр 2025',
     company: 'Advy AI',
     role: 'Influencer Marketing Manager · Part-time',
-    description:
-      'Планировал и вёл кампании с блогерами на четырёх рынках. Собирал медиапланы, договаривался об условиях и контролировал выход креативов. Снизил средний CPL, все релизы вышли в срок.',
+    tasks: [
+      'Подбирал блогеров, составлял медиапланы и согласовывал условия интеграций.',
+      'Готовил ТЗ, проверял креативы и контролировал сроки выхода.',
+    ],
   },
   {
     period: 'Окт 2023 — янв 2024',
     company: 'Zorka.Agency',
     role: 'Influencer Marketing Manager · Trainee',
-    description:
-      'Сопровождал интеграции у Twitch- и YouTube-стримеров для PUBG Mobile, Mobile Legends, Yandex и Dragonheir на рынках Tier-1 и СНГ. Согласовывал условия, проверял выполнение ТЗ и собирал аналитику.',
+    tasks: [
+      'Сопровождал интеграции PUBG Mobile и Mobile Legends у стримеров на Twitch и YouTube.',
+      'Согласовывал условия, проверял выполнение ТЗ и собирал первичную аналитику.',
+    ],
   },
   {
     period: 'Фев 2023 — сен 2023',
     company: 'FUNGI Studio',
     role: 'Content Manager',
-    description:
-      'Развивал Instagram, Telegram, TikTok и VK школы 2D/3D-графики и геймдева. Вместе с художниками и преподавателями готовил визуалы и экспертные материалы. Игровые механики увеличили вовлечённость, а единый архив работ студентов ускорил выпуск публикаций.',
+    tasks: [
+      'Вёл соцсети школы 2D/3D-графики и геймдева, писал посты и анонсы курсов.',
+      'Готовил экспертные материалы и визуалы с преподавателями и художниками.',
+    ],
   },
   {
     period: 'Сен 2022 — авг 2023',
     company: 'AltWolf',
     role: 'Community Manager · Part-time',
-    description:
-      'Вёл русско- и англоязычные сообщества SkyBreakers.io в Discord и Telegram. Готовил патчноуты и гайды, проводил турниры, собирал баг-репорты для разработки. Сформировал активное ядро сообщества.',
+    tasks: [
+      'Вёл русско- и англоязычные сообщества игры в Discord и Telegram.',
+      'Писал патчноуты и гайды, передавал отзывы и баг-репорты разработчикам.',
+    ],
   },
 ]
 
 export const skills = {
-  'AI и продакшн': [
-    'Claude Code',
-    'OpenRouter API',
-    'ElevenLabs',
-    'Prompt Engineering',
+  'Тексты и дистрибуция': [
+    'Копирайтинг',
+    'Локализация',
+    'Telegram',
+    'Push и in-app',
     'ChatGPT',
-    'Gemini',
-    'Claude',
+    'Grok',
+  ],
+  Автоматизация: [
+    'Salebot',
+    'n8n',
     'Google Apps Script',
     'JavaScript',
-    'Figma',
-    'Tilda',
-    'Видеомонтаж',
+    'Аналитика воронок',
   ],
-  Маркетинг: [
-    'SMM',
-    'Контент-маркетинг',
-    'Influence Marketing',
-    'Media Planning',
-    'Retention',
-    'A/B-тесты',
-    'ORM',
-    'Копирайтинг',
-    'Геймификация',
-    'Reddit',
+  'AI-видео и прототипы': [
+    'Claude Code',
+    'Codex',
+    'Remotion',
+    'ElevenLabs',
+    'OpenRouter API',
+    'Монтаж и субтитры',
   ],
-  Инструменты: ['AppsFlyer', 'Keitaro', 'Asana', 'Notion'],
 }

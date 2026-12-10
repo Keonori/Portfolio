@@ -1,9 +1,9 @@
 /// <reference types="vite/client" />
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { LazyMotion, MotionConfig, m } from 'framer-motion'
-import { ArrowDown, Download, Eye, Globe2, Send, Zap } from 'lucide-react'
-import { contacts } from './content'
+import { ArrowDown, Download, Eye, Send } from 'lucide-react'
+import { contacts, shortViews, type ProjectId } from './content'
 import { press, spring } from './motion'
 import { Contacts, Dock, sections, useContactCopy } from './ContactDock'
 import { AmbientBackground } from './AmbientBackground'
@@ -15,11 +15,6 @@ import { Experience, Skills } from './Career'
 import './style.css'
 
 const loadMotion = () => import('./features').then((module) => module.default)
-const metrics = [
-  { icon: Globe2, value: '12', label: 'рынков ЕС' },
-  { icon: Eye, value: '50К+', label: 'органических просмотров' },
-  { icon: Zap, value: '×3', label: 'быстрее выпуск визуалов' },
-]
 
 function useGlassLighting() {
   const page = useRef<HTMLDivElement>(null)
@@ -64,59 +59,52 @@ function useGlassLighting() {
 
 function Hero({ pointer }: { pointer: ViewportPointer }) {
   return (
-    <>
-      <section id="home" className="hero" aria-labelledby="name">
-        <div className="hero-copy">
-          <span className="availability">
-            <i /> Открыт к предложениям
-          </span>
-          <h1 id="name">
-            Артур
-            <br />
-            Гутников<span>.</span>
-          </h1>
-          <p className="profession">
-            Content Lead <em>&</em> AI-маркетолог
-          </p>
-          <p className="intro">
-            Веду контент iGaming-продукта на 12 рынках ЕС. Автоматизирую
-            видеопродакшн и развиваю сообщества в соцсетях.
-          </p>
-          <div className="hero-actions">
-            <m.a {...press} href="#projects" className="glass action primary">
-              Мои проекты <ArrowDown size={16} />
-            </m.a>
-            <m.a
-              {...press}
-              href={contacts[0].href}
-              target="_blank"
-              rel="noreferrer"
-              className="glass action"
-            >
-              <Send size={15} /> Написать мне
-            </m.a>
-          </div>
+    <section id="home" className="hero" aria-labelledby="name">
+      <div className="hero-copy">
+        <span className="availability">
+          <i /> Открыт к предложениям
+        </span>
+        <h1 id="name">
+          Артур
+          <br />
+          Гутников<span>.</span>
+        </h1>
+        <p className="profession">
+          Копирайтер <em>и</em> AI-маркетолог
+        </p>
+        <p className="intro">
+          Пишу и локализую контент. Работаю с Telegram-воронками,
+          автоматизирую рутину и делаю короткие видео.
+        </p>
+        <div className="hero-actions">
+          <m.a {...press} href="#projects" className="glass action primary">
+            Смотреть кейсы <ArrowDown size={16} />
+          </m.a>
+          <m.a
+            {...press}
+            href={contacts[0].href}
+            target="_blank"
+            rel="noreferrer"
+            className="glass action"
+          >
+            <Send size={15} /> Написать в Telegram
+          </m.a>
         </div>
-        <HeroPortrait pointer={pointer} />
-      </section>
-      <dl className="metrics glass">
-        {metrics.map(({ icon: Icon, value, label }) => (
-          <div className="metric" key={label}>
-            <dt>{label}</dt>
-            <dd>
-              <span className="metric-icon">
-                <Icon size={20} />
-              </span>
-              <strong>{value}</strong>
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </>
+        <p className="metric glass">
+          <span className="metric-icon" aria-hidden="true">
+            <Eye size={18} />
+          </span>
+          <strong>{shortViews}</strong>{' '}
+          <span className="metric-label">просмотров у одного YouTube Short</span>
+        </p>
+      </div>
+      <HeroPortrait pointer={pointer} />
+    </section>
   )
 }
 
 function App() {
+  const [selectedProject, setSelectedProject] = useState<ProjectId | null>(null)
   const pointer = useViewportPointer()
   const page = useGlassLighting()
   const feedback = useContactCopy()
@@ -160,9 +148,9 @@ function App() {
           </header>
           <main id="main">
             <Hero pointer={pointer} />
-            <Projects />
+            <Projects selected={selectedProject} onSelect={setSelectedProject} />
             <Skills />
-            <Experience />
+            <Experience onOpenProject={setSelectedProject} />
             <Contacts copy={feedback.copy} />
           </main>
           <footer>
