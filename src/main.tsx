@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { LazyMotion, MotionConfig, m } from 'framer-motion'
 import { ArrowDown, Download, Eye, Send } from 'lucide-react'
-import { contacts, shortViews, type ProjectTarget } from './content'
+import { contacts, projects, shortViews, type ProjectTarget } from './content'
+import { captureAnalytics, startAnalytics, type CaseOpenSource } from './analytics'
 import { press, spring } from './motion'
 import { Contacts, Dock, sections, useContactCopy } from './ContactDock'
 import { AmbientBackground } from './AmbientBackground'
@@ -83,6 +84,9 @@ function Hero({ pointer }: { pointer: ViewportPointer }) {
           <m.a
             {...press}
             href={contacts[0].href}
+            onClick={() =>
+              captureAnalytics('contact_clicked', { contact: contacts[0].id, source: 'hero' })
+            }
             target="_blank"
             rel="noreferrer"
             className="glass action"
@@ -108,6 +112,21 @@ function App() {
   const pointer = useViewportPointer()
   const page = useGlassLighting()
   const feedback = useContactCopy()
+
+  function selectProject(target: ProjectTarget | null, source: CaseOpenSource) {
+    setSelectedProject(target)
+    if (!target) return
+    const project = projects.find((item) => item.id === target.id)
+    if (project) {
+      captureAnalytics('case_opened', {
+        case_id: project.id,
+        case_title: project.title,
+        topic: 'topic' in target ? target.topic : undefined,
+        source,
+      })
+    }
+  }
+
   return (
     <MotionConfig reducedMotion="user" transition={spring}>
       <div ref={page} className="page">
@@ -141,6 +160,9 @@ function App() {
               className="glass header-link"
               href={import.meta.env.BASE_URL + 'artur-gutnikov-cv.pdf'}
               download="Артур_Гутников_CV.pdf"
+              onClick={() =>
+                captureAnalytics('resume_download_clicked', { file_name: 'artur-gutnikov-cv.pdf' })
+              }
               aria-label="Скачать резюме в PDF"
             >
               <Download size={15} /> Резюме PDF
@@ -148,9 +170,9 @@ function App() {
           </header>
           <main id="main">
             <Hero pointer={pointer} />
-            <Projects selected={selectedProject} onSelect={setSelectedProject} />
+            <Projects selected={selectedProject} onSelect={selectProject} />
             <Skills dialogOpen={selectedProject !== null} />
-            <Experience onOpenProject={setSelectedProject} />
+            <Experience onOpenProject={(target) => selectProject(target, 'experience')} />
             <Contacts copy={feedback.copy} />
           </main>
           <footer>
@@ -165,6 +187,8 @@ function App() {
     </MotionConfig>
   )
 }
+
+startAnalytics()
 
 createRoot(document.getElementById('root')!).render(
   <LazyMotion features={loadMotion} strict>

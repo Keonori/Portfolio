@@ -12,6 +12,7 @@ import { m } from 'framer-motion'
 import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { projects, type Project, type ProjectCategory, type ProjectTarget } from './content'
 import { media, press } from './motion'
+import { captureAnalytics, type CaseOpenSource } from './analytics'
 
 const ProjectDetails = lazy(() => import('./ProjectDetails'))
 
@@ -194,7 +195,7 @@ export function Projects({
   onSelect,
 }: {
   selected: ProjectTarget | null
-  onSelect: (selection: ProjectTarget | null) => void
+  onSelect: (selection: ProjectTarget | null, source: CaseOpenSource) => void
 }) {
   const [filter, setFilter] = useState<ProjectFilter>('Все')
   const selectedIndex = projects.findIndex((project) => project.id === selected?.id)
@@ -214,7 +215,11 @@ export function Projects({
             <m.button
               {...press}
               key={f}
-              onClick={() => setFilter(f)}
+              onClick={() => {
+                if (f === filter) return
+                setFilter(f)
+                captureAnalytics('project_filter_changed', { filter: f })
+              }}
               aria-pressed={filter === f}
             >
               {filter === f && <i />}
@@ -244,7 +249,7 @@ export function Projects({
                   <h3>
                     <button
                       className="project-open"
-                      onClick={() => onSelect({ id: p.id })}
+                      onClick={() => onSelect({ id: p.id }, 'projects')}
                       aria-haspopup="dialog"
                     >
                       {p.title}
@@ -263,8 +268,8 @@ export function Projects({
           selection={selected}
           previous={projects[(selectedIndex - 1 + projects.length) % projects.length]}
           next={projects[(selectedIndex + 1) % projects.length]}
-          navigate={onSelect}
-          close={() => onSelect(null)}
+          navigate={(target) => onSelect(target, 'case_navigation')}
+          close={() => onSelect(null, 'case_navigation')}
         />
       )}
     </section>

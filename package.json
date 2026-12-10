@@ -13,7 +13,8 @@
     "react-dom": "^19.2.0",
     "framer-motion": "^12.23.0",
     "lucide-react": "^0.562.0",
-    "@fontsource-variable/inter": "^5.2.0"
+    "@fontsource-variable/inter": "^5.2.0",
+    "posthog-js": "^1.458.7"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",

@@ -4,6 +4,7 @@ import { ChevronDown, GraduationCap, Languages } from 'lucide-react'
 import { AutoplayButton, useAutoplay } from './Autoplay'
 import { history, projects, skills, type ProjectTarget } from './content'
 import { press } from './motion'
+import { captureAnalytics } from './analytics'
 
 type SkillGroup = keyof typeof skills
 const groups = Object.keys(skills) as SkillGroup[]
@@ -55,7 +56,11 @@ export function Skills({ dialogOpen }: { dialogOpen: boolean }) {
                 className="glass"
                 aria-pressed={group === key}
                 key={key}
-                onClick={() => setGroup(key)}
+                onClick={() => {
+                  if (key === group) return
+                  setGroup(key)
+                  captureAnalytics('skills_tab_changed', { tab: key })
+                }}
               >
                 {group === key && <i />}
                 <span>{key}</span>
