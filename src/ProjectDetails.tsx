@@ -254,7 +254,7 @@ function Influence({
 
   return (
     <>
-      <CaseTabs label="Инфлюенсер-кейсы" options={influenceTabs} active={topic} onChange={showTopic} />
+      <CaseTabs caseId="influence" label="Инфлюенсер-кейсы" options={influenceTabs} active={topic} onChange={showTopic} />
       <section className="case-panel" aria-labelledby="influence-topic-heading">
         <h3 id="influence-topic-heading">{title}</h3>
         <CaseFacts items={details} />

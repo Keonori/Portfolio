@@ -214,7 +214,7 @@ export function Smm({
 
   return (
     <>
-      <CaseTabs label="SMM-проекты" options={smmTabs} active={topic} onChange={showSlide} />
+      <CaseTabs caseId="smm" label="SMM-проекты" options={smmTabs} active={topic} onChange={showSlide} />
       <section className="case-panel" aria-labelledby="smm-topic-heading">
         <h3 id="smm-topic-heading">{title}</h3>
         <p>{description}</p>

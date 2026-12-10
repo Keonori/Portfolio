@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { contacts } from './content'
 import { press } from './motion'
+import { captureAnalytics } from './analytics'
 
 export const sections = [
   { id: 'home', title: 'Главная', icon: House },
@@ -110,6 +111,10 @@ export function Contacts({ copy }: { copy: CopyContact }) {
                   'glass action' + (id === 'telegram' ? ' primary' : '')
                 }
                 href={href}
+                onClick={() => captureAnalytics('contact_clicked', {
+                  contact: id,
+                  source: 'contacts',
+                })}
                 target={id === 'telegram' ? '_blank' : undefined}
                 rel={id === 'telegram' ? 'noreferrer' : undefined}
               >
@@ -122,7 +127,10 @@ export function Contacts({ copy }: { copy: CopyContact }) {
                 className="glass copy-button"
                 title={'Скопировать · ' + label}
                 aria-label={'Скопировать · ' + label}
-                onClick={() => copy(value, label + ' — скопировано')}
+                onClick={() => {
+                  captureAnalytics('contact_copy_clicked', { contact: id, source: 'contacts' })
+                  copy(value, label + ' — скопировано')
+                }}
               >
                 <Copy size={16} />
               </m.button>
@@ -230,12 +238,13 @@ export function Dock({
           {...press}
           title="Скопировать все контакты"
           aria-label="Скопировать все контакты"
-          onClick={() =>
+          onClick={() => {
+            captureAnalytics('contact_copy_clicked', { contact: 'all', source: 'dock' })
             copy(
               contacts.map((c) => c.label + ' — ' + c.value).join('\n'),
               'Контакты скопированы',
             )
-          }
+          }}
         >
           <Copy size={17} />
         </m.button>
