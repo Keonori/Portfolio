@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { m } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Play, X } from 'lucide-react'
 import {
@@ -6,6 +6,7 @@ import {
   type Project,
   type ProjectCategory,
   type ProjectId,
+  type ProjectImage,
   type ProjectVideo,
 } from './content'
 import { media, press } from './motion'
@@ -34,6 +35,45 @@ function ProjectArt({ index }: { index: number }) {
   )
 }
 
+function CaseImage({
+  image,
+  className,
+}: {
+  image: ProjectImage
+  className: string
+}) {
+  const { asset, width, height, alt, caption } = image
+  return (
+    <figure className={'case-image ' + className}>
+      <img
+        src={media(asset)}
+        width={width}
+        height={height}
+        alt={alt}
+        decoding="async"
+      />
+      <figcaption>{caption}</figcaption>
+    </figure>
+  )
+}
+
+function VideoPoster({ asset, children }: { asset: string; children: ReactNode }) {
+  return (
+    <>
+      <img
+        className="case-video-poster"
+        src={media(asset)}
+        width="360"
+        height="640"
+        loading="lazy"
+        decoding="async"
+        alt=""
+      />
+      <span className="case-video-action glass">{children}</span>
+    </>
+  )
+}
+
 function CaseVideos({ videos }: { videos: ProjectVideo[] }) {
   const [activeVideo, setActiveVideo] = useState<string | null>(null)
   const player = useRef<HTMLIFrameElement>(null)
@@ -46,42 +86,47 @@ function CaseVideos({ videos }: { videos: ProjectVideo[] }) {
     <section className="case-videos" aria-labelledby="case-videos-heading">
       <h3 id="case-videos-heading">Примеры видео</h3>
       <div className="case-video-grid">
-        {videos.map(({ youtubeId, title }) => (
-          <figure className="case-video" key={youtubeId}>
-            <figcaption>{title}</figcaption>
-            <div className="case-video-frame">
-              {activeVideo === youtubeId ? (
-                <iframe
-                  ref={player}
-                  src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&playsinline=1`}
-                  title={title}
-                  allow="autoplay; encrypted-media; picture-in-picture"
-                  allowFullScreen
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
-              ) : (
-                <button
-                  type="button"
-                  className="case-video-play"
-                  aria-label={`Смотреть «${title}»`}
-                  onClick={() => setActiveVideo(youtubeId)}
-                >
-                  <span className="glass circle" aria-hidden="true">
-                    <Play size={19} />
-                  </span>
-                  Смотреть
-                </button>
-              )}
-            </div>
-            <a
-              href={`https://www.youtube.com/shorts/${youtubeId}`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Открыть «${title}» на YouTube`}
-            >
-              Открыть на YouTube <ArrowUpRight size={13} aria-hidden="true" />
-            </a>
-          </figure>
+        {videos.map(({ youtubeId, title, poster, proof }) => (
+          <div
+            className={'case-video-slot' + (proof ? ' case-video-featured' : '')}
+            key={youtubeId}
+          >
+            <figure className="case-video">
+              <figcaption>{title}</figcaption>
+              <div className="case-video-frame">
+                {activeVideo === youtubeId ? (
+                  <iframe
+                    ref={player}
+                    src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&playsinline=1`}
+                    title={title}
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    className="case-video-play"
+                    aria-label={`Смотреть «${title}»`}
+                    onClick={() => setActiveVideo(youtubeId)}
+                  >
+                    <VideoPoster asset={poster}>
+                      <Play size={16} aria-hidden="true" /> Смотреть
+                    </VideoPoster>
+                  </button>
+                )}
+              </div>
+              <a
+                href={`https://www.youtube.com/shorts/${youtubeId}`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Открыть «${title}» на YouTube`}
+              >
+                Открыть на YouTube <ArrowUpRight size={13} aria-hidden="true" />
+              </a>
+            </figure>
+            {proof && <CaseImage image={proof} className="case-video-proof" />}
+          </div>
         ))}
       </div>
     </section>
@@ -158,12 +203,29 @@ function Details({ project, close }: { project: Project; close: () => void }) {
               ))}
             </ol>
           )}
-          <div className="tags">
-            {project.tags.map((t) => (
-              <span key={t}>{t}</span>
-            ))}
-          </div>
+          {project.demo && <CaseImage image={project.demo} className="case-demo" />}
+          {project.tags && (
+            <div className="tags">
+              {project.tags.map((t) => (
+                <span key={t}>{t}</span>
+              ))}
+            </div>
+          )}
           {project.videos && <CaseVideos videos={project.videos} />}
+          {project.link && (
+            <div className="case-reel case-video-frame">
+              <a
+                className="case-video-play"
+                href={project.link.href}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <VideoPoster asset={project.link.poster}>
+                  {project.link.label} <ArrowUpRight size={16} aria-hidden="true" />
+                </VideoPoster>
+              </a>
+            </div>
+          )}
         </div>
       </m.article>
     </dialog>
