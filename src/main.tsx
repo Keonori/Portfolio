@@ -12,6 +12,7 @@ import { useViewportPointer, type ViewportPointer } from './useViewportPointer'
 import { HeroPortrait } from './HeroPortrait'
 import { Projects } from './Projects'
 import { Experience, Skills } from './Career'
+import { Smm } from './Smm'
 import './style.css'
 
 const loadMotion = () => import('./features').then((module) => module.default)
@@ -130,7 +131,7 @@ function App() {
               Портфолио
             </m.a>
             <nav className="topnav glass" aria-label="Разделы">
-              {sections.slice(1, 4).map((s) => (
+              {sections.slice(1, -1).map((s) => (
                 <m.a {...press} key={s.id} href={'#' + s.id}>
                   {s.title}
                 </m.a>
@@ -149,6 +150,7 @@ function App() {
           <main id="main">
             <Hero pointer={pointer} />
             <Projects selected={selectedProject} onSelect={setSelectedProject} />
+            <Smm />
             <Skills />
             <Experience onOpenProject={setSelectedProject} />
             <Contacts copy={feedback.copy} />

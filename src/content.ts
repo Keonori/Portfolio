@@ -21,8 +21,13 @@ export const contacts = [
 
 export const shortViews = '115,7 тыс.'
 
-export type ProjectId = 'ai-video' | 'telegram-funnels' | 'neurostream' | 'atlas-integration'
-export type ProjectCategory = 'AI' | 'Контент' | 'Интеграции'
+export type ProjectId =
+  | 'ai-video'
+  | 'telegram-funnels'
+  | 'atlas-integration'
+  | 'zorka-campaigns'
+  | 'neurostream'
+export type ProjectCategory = 'AI' | 'Контент' | 'Инфлюенс'
 
 export type ProjectImage = {
   asset: string
@@ -131,31 +136,9 @@ export const projects: Project[] = [
     funnel: ['Источник', 'Подписка', 'Сообщение бота', 'Лид'],
   },
   {
-    id: 'neurostream',
-    title: 'Нейростример',
-    category: 'AI',
-    art: 0,
-    summary: 'Прототип голосовых ответов на сообщения чата в прямом эфире.',
-    evidence: 'Кадр из демо',
-    details: [
-      {
-        title: 'Прототип',
-        text: 'Собрал прототип нейростримера, который отвечает на сообщения чата голосом в эфире. Python-бот принимает сообщения, модель через LiteLLM формирует ответ, а ElevenLabs озвучивает его. Звук выводится в стрим через виртуальное аудиоустройство.',
-      },
-    ],
-    tags: ['Python', 'LiteLLM', 'ElevenLabs'],
-    demo: {
-      asset: 'neurostream-demo',
-      width: 1089,
-      height: 617,
-      alt: 'Аватар нейростримера и игровая сцена с чатом',
-      caption: 'Кадр из демо. Сообщения в чате сгенерированы ботом',
-    },
-  },
-  {
     id: 'atlas-integration',
     title: 'Атлас × ludasmokot',
-    category: 'Интеграции',
+    category: 'Инфлюенс',
     art: 3,
     summary: 'Интеграция для «Атласа» в Instagram.',
     evidence: 'Reel в Instagram',
@@ -169,6 +152,54 @@ export const projects: Project[] = [
       href: 'https://www.instagram.com/reel/DI0of5SIzoZ/',
       label: 'Смотреть Reel',
       poster: 'atlas-reel-cover',
+    },
+  },
+  {
+    id: 'zorka-campaigns',
+    title: 'Игровые кампании Zorka.Agency',
+    category: 'Инфлюенс',
+    art: 4,
+    summary: 'На позиции trainee собирал медиапланы, подбирал авторов и локализовал брифы для игровых интеграций.',
+    evidence: 'Медиаплан MONOPOLY GO! и бриф Dragonheir',
+    details: [
+      {
+        title: 'Медиапланы',
+        text: 'На позиции trainee собирал медиапланы для MONOPOLY GO! и PUBG Mobile. Сравнивал площадки, форматы и аудиторию авторов.',
+      },
+      {
+        title: 'Подбор авторов',
+        text: 'Искал блогеров для коллаборации Mobile Legends: Bang Bang × «Магическая битва». В работе с авторами согласовывал условия и проверял выполнение ТЗ.',
+      },
+      {
+        title: 'Локализация брифов',
+        text: 'Адаптировал брифы для русскоязычных авторов, в том числе презентацию Dragonheir: Silent Gods для интеграции на YouTube.',
+      },
+    ],
+  },
+  {
+    id: 'neurostream',
+    title: 'Нейростример',
+    category: 'AI',
+    art: 0,
+    summary: 'Голосовые ответы на чат, автоматические реплики и реакции на выигрыши в записанном демо.',
+    evidence: 'Кадр из записи',
+    details: [
+      {
+        title: 'Записанное демо',
+        text: 'Собрал нейростримера и показал его работу на записи. Он отвечает голосом на сообщения чата, примерно раз в минуту озвучивает призыв к действию и реагирует на крупные выигрыши.',
+      },
+      {
+        title: 'Как работает',
+        text: 'Python-бот читает чат и через OCR распознаёт текст на экране. LiteLLM передаёт события модели, ElevenLabs озвучивает реплики, а виртуальное аудиоустройство выводит звук в стрим.',
+      },
+    ],
+    tags: ['Python', 'OCR', 'LiteLLM', 'ElevenLabs'],
+    demo: {
+      asset: 'neurostream-demo',
+      width: 1089,
+      height: 617,
+      alt: 'Аватар нейростримера и игровая сцена с чатом',
+      caption: 'Кадр из демо. Сообщения в чате сгенерированы ботом',
     },
   },
 ]
@@ -198,8 +229,8 @@ export const history: WorkEntry[] = [
     company: 'Атлас',
     role: 'SMM-менеджер',
     tasks: [
-      'Вёл Instagram, писал сценарии, снимал и монтировал Reels.',
-      'Готовил визуалы в Figma и координировал интеграции с блогерами для продвижения маршрутов.',
+      'Планировал и адаптировал контент для Instagram и Telegram, снимал и монтировал короткие видео.',
+      'Готовил отчёты по контенту и координировал интеграции с блогерами для продвижения маршрутов.',
     ],
     projectIds: ['atlas-integration'],
   },
@@ -217,9 +248,11 @@ export const history: WorkEntry[] = [
     company: 'Zorka.Agency',
     role: 'Influencer Marketing Manager · Trainee',
     tasks: [
-      'Сопровождал интеграции PUBG Mobile и Mobile Legends у стримеров на Twitch и YouTube.',
-      'Согласовывал условия, проверял выполнение ТЗ и собирал первичную аналитику.',
+      'Собирал медиапланы для MONOPOLY GO! и PUBG Mobile.',
+      'Подбирал инфлюенсеров для Mobile Legends × «Магическая битва» и сопровождал интеграции.',
+      'Адаптировал брифы на русский язык, в том числе для Dragonheir: Silent Gods, и собирал первичную аналитику.',
     ],
+    projectIds: ['zorka-campaigns'],
   },
   {
     period: 'Фев 2023 — сен 2023',
@@ -235,8 +268,8 @@ export const history: WorkEntry[] = [
     company: 'AltWolf',
     role: 'Community Manager · Part-time',
     tasks: [
-      'Вёл русско- и англоязычные сообщества игры в Discord и Telegram.',
-      'Писал патчноуты и гайды, передавал отзывы и баг-репорты разработчикам.',
+      'Вёл русско- и англоязычные сообщества SkyBreakers.io в Discord и Telegram.',
+      'Составлял контент-планы, писал патчноуты и гайды, передавал отзывы и баг-репорты разработчикам.',
     ],
   },
 ]
@@ -257,11 +290,13 @@ export const skills = {
     'JavaScript',
     'Аналитика воронок',
   ],
-  'AI-видео и прототипы': [
+  'AI-видео и разработка': [
     'Claude Code',
     'Codex',
     'Remotion',
     'ElevenLabs',
+    'LiteLLM',
+    'OCR',
     'OpenRouter API',
     'Монтаж и субтитры',
   ],
