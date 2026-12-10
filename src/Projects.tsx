@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { m } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, Play, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, FileText, Play, Table2, X } from 'lucide-react'
 import {
   projects,
   type Project,
@@ -133,6 +133,69 @@ function CaseVideos({ videos }: { videos: ProjectVideo[] }) {
   )
 }
 
+function ZorkaSamples() {
+  return (
+    <section className="case-samples" aria-labelledby="zorka-samples-heading">
+      <h3 id="zorka-samples-heading">Примеры материалов</h3>
+      <figure className="case-sample glass">
+        <figcaption className="sample-heading">
+          <Table2 size={21} aria-hidden="true" />
+          <div>
+            <span>Структура медиаплана</span>
+            <strong>MONOPOLY GO!</strong>
+          </div>
+        </figcaption>
+        <table className="sample-table" aria-label="Площадки и форматы для MONOPOLY GO!">
+          <thead>
+            <tr>
+              <th scope="col">Площадка</th>
+              <th scope="col">Формат</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">YouTube</th>
+              <td>Интеграция в видео</td>
+            </tr>
+            <tr>
+              <th scope="row">Instagram</th>
+              <td>Сторис</td>
+            </tr>
+            <tr>
+              <th scope="row">Twitch</th>
+              <td>Стрим с чат-ботом и баннером</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Сравнивал географию и состав аудитории, вовлечённость, прогноз просмотров и CPM.</p>
+      </figure>
+      <figure className="case-sample glass">
+        <figcaption className="sample-heading">
+          <FileText size={21} aria-hidden="true" />
+          <div>
+            <span>Структура брифа на русском</span>
+            <strong>Dragonheir: Silent Gods</strong>
+          </div>
+        </figcaption>
+        <dl className="sample-brief">
+          <div>
+            <dt>Формат</dt>
+            <dd>Как встроить интеграцию в ролик и показать геймплей.</dd>
+          </div>
+          <div>
+            <dt>Тезисы</dt>
+            <dd>Особенности игры и призыв к действию в стиле автора.</dd>
+          </div>
+          <div>
+            <dt>Согласование</dt>
+            <dd>Черновик интеграции на проверку до публикации.</dd>
+          </div>
+        </dl>
+      </figure>
+    </section>
+  )
+}
+
 function Details({ project, close }: { project: Project; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -189,6 +252,7 @@ function Details({ project, close }: { project: Project; close: () => void }) {
               </div>
             ))}
           </dl>
+          {project.id === 'zorka-campaigns' && <ZorkaSamples />}
           {project.funnel && (
             <ol
               className="funnel-flow"
