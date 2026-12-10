@@ -1,14 +1,39 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { m } from 'framer-motion'
 import { ChevronDown, GraduationCap, Languages } from 'lucide-react'
+import { AutoplayButton, useAutoplay } from './Autoplay'
 import { history, projects, skills, type ProjectTarget } from './content'
 import { press } from './motion'
 
 type SkillGroup = keyof typeof skills
 const groups = Object.keys(skills) as SkillGroup[]
+const skillDuration = 5_000
 
-export function Skills() {
+export function Skills({ dialogOpen }: { dialogOpen: boolean }) {
   const [group, setGroup] = useState<SkillGroup>(groups[0])
+  const box = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(typeof IntersectionObserver === 'undefined')
+  const { playing, active, toggle } = useAutoplay()
+
+  useEffect(() => {
+    if (!box.current || typeof IntersectionObserver === 'undefined') return
+    const threshold = 0.4
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible((entry?.intersectionRatio ?? 0) >= threshold),
+      { threshold },
+    )
+    observer.observe(box.current)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!active || !visible || dialogOpen) return
+    const timer = window.setTimeout(() => {
+      setGroup(groups[(groups.indexOf(group) + 1) % groups.length])
+    }, skillDuration)
+    return () => window.clearTimeout(timer)
+  }, [active, dialogOpen, group, visible])
+
   return (
     <section
       id="skills"
@@ -20,34 +45,32 @@ export function Skills() {
           Стек и навыки<span>.</span>
         </h2>
       </div>
-      <div className="skill-box glass">
-        <div className="skill-tabs" role="group" aria-label="Группы навыков">
+      <div className="skill-box glass" ref={box}>
+        <div className="skill-heading">
+          <div className="skill-tabs" role="group" aria-label="Группы навыков">
+            {groups.map((key) => (
+              <m.button
+                {...press}
+                type="button"
+                className="glass"
+                aria-pressed={group === key}
+                key={key}
+                onClick={() => setGroup(key)}
+              >
+                {group === key && <i />}
+                <span>{key}</span>
+              </m.button>
+            ))}
+          </div>
+          <AutoplayButton playing={playing} onToggle={toggle} />
+        </div>
+        <div className="skill-groups">
           {groups.map((key) => (
-            <m.button
-              {...press}
-              className="glass"
-              aria-pressed={group === key}
-              key={key}
-              onClick={() => setGroup(key)}
-            >
-              {group === key && <i />}
-              <span>{key}</span>
-            </m.button>
+            <ul key={key} aria-label={key} aria-hidden={group !== key} className="chips">
+              {skills[key].map((skill) => <li className="glass" key={skill}>{skill}</li>)}
+            </ul>
           ))}
         </div>
-        <m.ul
-          key={group}
-          aria-label={group}
-          initial={{ opacity: 0, y: 5 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="chips"
-        >
-          {skills[group].map((skill) => (
-            <li className="glass" key={skill}>
-              {skill}
-            </li>
-          ))}
-        </m.ul>
       </div>
     </section>
   )

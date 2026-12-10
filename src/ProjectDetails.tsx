@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ArrowRight, ArrowUpRight, FileText, Play, Table2 } from 'lucide-react'
 import type {
   InfluenceTopic,
@@ -8,6 +8,7 @@ import type {
   ProjectTarget,
   ProjectVideo,
 } from './content'
+import { CasePlayback, projectDuration } from './Autoplay'
 import { CaseTabs } from './CaseTabs'
 import { media } from './motion'
 import { Smm } from './Smm'
@@ -229,13 +230,31 @@ function CaseFacts({ items }: { items: ProjectFact[] }) {
   )
 }
 
-function Influence({ initialTopic }: { initialTopic?: InfluenceTopic }) {
-  const [topic, setTopic] = useState<InfluenceTopic>(initialTopic ?? 'atlas')
+function Influence({
+  initialTopic,
+  playbackTarget,
+}: {
+  initialTopic?: InfluenceTopic
+  playbackTarget: HTMLDivElement | null
+}) {
+  const [{ topic, step }, setSlide] = useState({
+    topic: initialTopic ?? 'atlas',
+    step: 0,
+  })
   const { title, details } = influenceCases[topic]
+
+  function showTopic(next: InfluenceTopic) {
+    setSlide((current) => ({ topic: next, step: current.step + 1 }))
+  }
+
+  function advance() {
+    const index = influenceTabs.findIndex((tab) => tab.id === topic)
+    showTopic(influenceTabs[(index + 1) % influenceTabs.length].id)
+  }
 
   return (
     <>
-      <CaseTabs label="Инфлюенсер-кейсы" options={influenceTabs} active={topic} onChange={setTopic} />
+      <CaseTabs label="Инфлюенсер-кейсы" options={influenceTabs} active={topic} onChange={showTopic} />
       <section className="case-panel" aria-labelledby="influence-topic-heading">
         <h3 id="influence-topic-heading">{title}</h3>
         <CaseFacts items={details} />
@@ -255,6 +274,12 @@ function Influence({ initialTopic }: { initialTopic?: InfluenceTopic }) {
           </div>
         )}
       </section>
+      <CasePlayback
+        target={playbackTarget}
+        step={step}
+        duration={projectDuration}
+        onAdvance={advance}
+      />
     </>
   )
 }
@@ -262,15 +287,30 @@ function Influence({ initialTopic }: { initialTopic?: InfluenceTopic }) {
 export default function ProjectDetails({
   project,
   selection,
+  playbackTarget,
+  scroll,
 }: {
   project: Project
   selection: ProjectTarget
+  playbackTarget: HTMLDivElement | null
+  scroll: RefObject<HTMLDivElement | null>
 }) {
   if (selection.id === 'influence') {
-    return <Influence initialTopic={'topic' in selection ? selection.topic : undefined} />
+    return (
+      <Influence
+        initialTopic={'topic' in selection ? selection.topic : undefined}
+        playbackTarget={playbackTarget}
+      />
+    )
   }
   if (selection.id === 'smm') {
-    return <Smm initialTopic={'topic' in selection ? selection.topic : undefined} />
+    return (
+      <Smm
+        initialTopic={'topic' in selection ? selection.topic : undefined}
+        playbackTarget={playbackTarget}
+        scroll={scroll}
+      />
+    )
   }
 
   return (
