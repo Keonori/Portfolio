@@ -3,12 +3,13 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
 } from 'react'
 import { m } from 'framer-motion'
-import { ArrowUpRight, X } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { projects, type Project, type ProjectCategory, type ProjectTarget } from './content'
 import { media, press } from './motion'
 
@@ -78,13 +79,27 @@ class DetailsBoundary extends Component<
 function Details({
   project,
   selection,
+  previous,
+  next,
+  navigate,
   close,
 }: {
   project: Project
   selection: ProjectTarget
+  previous: Project
+  next: Project
+  navigate: (selection: ProjectTarget) => void
   close: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const scroll = useRef<HTMLDivElement>(null)
+  const [playbackTarget, setPlaybackTarget] = useState<HTMLDivElement | null>(null)
+  const rotating = project.id === 'influence' || project.id === 'smm'
+
+  useLayoutEffect(() => {
+    if (scroll.current) scroll.current.scrollTop = 0
+  }, [project.id])
+
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
@@ -100,7 +115,7 @@ function Details({
   return (
     <dialog
       ref={ref}
-      className="glass detail"
+      className={'glass detail' + (rotating ? ' detail-rotating' : '')}
       aria-labelledby="modal-title"
       onClose={close}
       onClick={(e) => {
@@ -115,31 +130,61 @@ function Details({
           e.currentTarget.close()
       }}
     >
-      <div className="detail-controls">
+      <div className="detail-scroll" ref={scroll}>
+        <div className="detail-controls">
+          <m.button
+            {...press}
+            className="glass circle close"
+            aria-label="Закрыть кейс"
+            onClick={() => ref.current?.close()}
+          >
+            <X size={20} />
+          </m.button>
+        </div>
+        <m.article initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+          <div className="modal-art">
+            <ProjectArt index={project.art} eager />
+          </div>
+          <div className="detail-text">
+            <h2 id="modal-title">{project.title}</h2>
+            <DetailsBoundary key={project.id}>
+              <Suspense
+                fallback={<p className="case-loading" role="status">Загружаю кейс…</p>}
+              >
+                <ProjectDetails
+                  project={project}
+                  selection={selection}
+                  playbackTarget={playbackTarget}
+                  scroll={scroll}
+                />
+              </Suspense>
+            </DetailsBoundary>
+          </div>
+        </m.article>
+      </div>
+      <nav className="detail-navigation" aria-label="Переключение кейсов">
         <m.button
           {...press}
-          className="glass circle close"
-          aria-label="Закрыть кейс"
-          onClick={() => ref.current?.close()}
+          type="button"
+          className="glass circle"
+          aria-label="Предыдущий кейс"
+          title={previous.title}
+          onClick={() => navigate({ id: previous.id })}
         >
-          <X size={20} />
+          <ChevronLeft size={19} aria-hidden="true" />
         </m.button>
-      </div>
-      <m.article initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="modal-art">
-          <ProjectArt index={project.art} eager />
-        </div>
-        <div className="detail-text">
-          <h2 id="modal-title">{project.title}</h2>
-          <DetailsBoundary>
-            <Suspense
-              fallback={<p className="case-loading" role="status">Загружаю кейс…</p>}
-            >
-              <ProjectDetails project={project} selection={selection} />
-            </Suspense>
-          </DetailsBoundary>
-        </div>
-      </m.article>
+        <div className="detail-playback" ref={setPlaybackTarget} />
+        <m.button
+          {...press}
+          type="button"
+          className="glass circle"
+          aria-label="Следующий кейс"
+          title={next.title}
+          onClick={() => navigate({ id: next.id })}
+        >
+          <ChevronRight size={19} aria-hidden="true" />
+        </m.button>
+      </nav>
     </dialog>
   )
 }
@@ -152,7 +197,8 @@ export function Projects({
   onSelect: (selection: ProjectTarget | null) => void
 }) {
   const [filter, setFilter] = useState<ProjectFilter>('Все')
-  const selectedProject = projects.find((project) => project.id === selected?.id)
+  const selectedIndex = projects.findIndex((project) => project.id === selected?.id)
+  const selectedProject = projects[selectedIndex]
   return (
     <section
       id="projects"
@@ -213,9 +259,11 @@ export function Projects({
       </div>
       {selected && selectedProject && (
         <Details
-          key={selectedProject.id}
           project={selectedProject}
           selection={selected}
+          previous={projects[(selectedIndex - 1 + projects.length) % projects.length]}
+          next={projects[(selectedIndex + 1) % projects.length]}
+          navigate={onSelect}
           close={() => onSelect(null)}
         />
       )}

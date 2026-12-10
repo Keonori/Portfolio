@@ -149,7 +149,7 @@ function App() {
           <main id="main">
             <Hero pointer={pointer} />
             <Projects selected={selectedProject} onSelect={setSelectedProject} />
-            <Skills />
+            <Skills dialogOpen={selectedProject !== null} />
             <Experience onOpenProject={setSelectedProject} />
             <Contacts copy={feedback.copy} />
           </main>

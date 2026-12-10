@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { attachmentDuration, CasePlayback, projectDuration } from './Autoplay'
 import { CaseTabs } from './CaseTabs'
 import type { ProjectImage, SmmTopic } from './content'
 import { media } from './motion'
@@ -95,24 +96,29 @@ const smmProjects: Record<SmmTopic, SmmProject> = {
   },
 }
 
-function Publications({ materials }: { materials: Publication[] }) {
-  const [index, setIndex] = useState(0)
+function Publications({
+  materials,
+  index,
+  onStep,
+  gallery,
+}: {
+  materials: Publication[]
+  index: number
+  onStep: (offset: number) => void
+  gallery: RefObject<HTMLElement | null>
+}) {
   const publication = materials[index]
   if (!publication) return null
 
-  function step(direction: number) {
-    setIndex((current) => (current + direction + materials.length) % materials.length)
-  }
-
   return (
-    <section className="smm-gallery" aria-label="Примеры публикаций">
+    <section ref={gallery} className="smm-gallery" aria-label="Примеры публикаций">
       {materials.length > 1 && (
         <div className="smm-gallery-controls">
           <button
             className="glass circle"
             type="button"
             aria-label="Предыдущий пример"
-            onClick={() => step(-1)}
+            onClick={() => onStep(-1)}
           >
             <ChevronLeft size={17} aria-hidden="true" />
           </button>
@@ -121,7 +127,7 @@ function Publications({ materials }: { materials: Publication[] }) {
             className="glass circle"
             type="button"
             aria-label="Следующий пример"
-            onClick={() => step(1)}
+            onClick={() => onStep(1)}
           >
             <ChevronRight size={17} aria-hidden="true" />
           </button>
@@ -149,13 +155,66 @@ function Publications({ materials }: { materials: Publication[] }) {
   )
 }
 
-export function Smm({ initialTopic }: { initialTopic?: SmmTopic }) {
-  const [topic, setTopic] = useState<SmmTopic>(initialTopic ?? 'atlas')
+export function Smm({
+  initialTopic,
+  playbackTarget,
+  scroll,
+}: {
+  initialTopic?: SmmTopic
+  playbackTarget: HTMLDivElement | null
+  scroll: RefObject<HTMLDivElement | null>
+}) {
+  const [slide, setSlide] = useState({
+    topic: initialTopic ?? 'atlas',
+    index: 0,
+    step: 0,
+  })
+  const { topic, index, step } = slide
   const { title, description, materials } = smmProjects[topic]
+  const count = materials?.length ?? 0
+  const gallery = useRef<HTMLElement>(null)
+  const scrollPosition = useRef<{ top: number; galleryOffset?: number } | null>(null)
+
+  useLayoutEffect(() => {
+    const saved = scrollPosition.current
+    scrollPosition.current = null
+    const scroller = scroll.current
+    if (!saved || !scroller) return
+
+    if (saved.galleryOffset !== undefined && gallery.current) {
+      const currentOffset =
+        gallery.current.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+      scroller.scrollTop += currentOffset - saved.galleryOffset
+    } else {
+      scroller.scrollTop = saved.top
+    }
+  }, [scroll, slide])
+
+  function showSlide(nextTopic: SmmTopic, nextIndex = 0) {
+    const scroller = scroll.current
+    if (scroller) {
+      const viewport = scroller.getBoundingClientRect()
+      const position = gallery.current?.getBoundingClientRect()
+      scrollPosition.current = { top: scroller.scrollTop }
+      if (position && position.top < viewport.bottom && position.bottom > viewport.top) {
+        scrollPosition.current.galleryOffset = position.top - viewport.top
+      }
+    }
+    setSlide((current) => ({ topic: nextTopic, index: nextIndex, step: current.step + 1 }))
+  }
+
+  function advance() {
+    if (index + 1 < count) {
+      showSlide(topic, index + 1)
+      return
+    }
+    const topicIndex = smmTabs.findIndex((tab) => tab.id === topic)
+    showSlide(smmTabs[(topicIndex + 1) % smmTabs.length].id)
+  }
 
   return (
     <>
-      <CaseTabs label="SMM-проекты" options={smmTabs} active={topic} onChange={setTopic} />
+      <CaseTabs label="SMM-проекты" options={smmTabs} active={topic} onChange={showSlide} />
       <section className="case-panel" aria-labelledby="smm-topic-heading">
         <h3 id="smm-topic-heading">{title}</h3>
         <p>{description}</p>
@@ -176,8 +235,21 @@ export function Smm({ initialTopic }: { initialTopic?: SmmTopic }) {
             </a>
           </>
         )}
-        {materials && <Publications key={topic} materials={materials} />}
+        {materials && (
+          <Publications
+            materials={materials}
+            index={index}
+            onStep={(offset) => showSlide(topic, (index + offset + count) % count)}
+            gallery={gallery}
+          />
+        )}
       </section>
+      <CasePlayback
+        target={playbackTarget}
+        step={step}
+        duration={count ? attachmentDuration : projectDuration}
+        onAdvance={advance}
+      />
     </>
   )
 }
