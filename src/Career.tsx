@@ -42,8 +42,8 @@ export function Skills({ dialogOpen }: { dialogOpen: boolean }) {
       aria-labelledby="skills-heading"
     >
       <div className="section-head">
-        <h2 id="skills-heading">
-          Стек и навыки<span>.</span>
+        <h2 id="skills-heading" data-scroll-reveal="title">
+          <b className="section-title-line">Стек и навыки<span>.</span></b>
         </h2>
       </div>
       <div className="skill-box glass" ref={box}>
@@ -94,8 +94,8 @@ export function Experience({
       aria-labelledby="experience-heading"
     >
       <div className="section-head">
-        <h2 id="experience-heading">
-          Опыт<span>.</span>
+        <h2 id="experience-heading" data-scroll-reveal="title">
+          <b className="section-title-line">Опыт<span>.</span></b>
         </h2>
       </div>
       <div className="work-list glass">

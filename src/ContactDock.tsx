@@ -91,14 +91,14 @@ export function Contacts({ copy }: { copy: CopyContact }) {
         <span className="availability">
           <i /> Открыт к предложениям
         </span>
-        <h2 id="contact-heading">
-          На связи<span>.</span>
+        <h2 id="contact-heading" data-scroll-reveal="title">
+          <b className="section-title-line">На связи<span>.</span></b>
         </h2>
-        <p>
+        <p data-scroll-reveal="block">
           Ищу продуктовую или маркетинговую команду. Рассматриваю полную и
           частичную занятость, открыт к проектам.
         </p>
-        <p className="contact-format">Минск · Удалённо, гибрид или офис</p>
+        <p className="contact-format" data-scroll-reveal="block">Минск · Удалённо, гибрид или офис</p>
       </div>
       <div className="contact-list">
         {contacts.map(({ id, label, value, href }) => {

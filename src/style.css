@@ -71,15 +71,40 @@ button {
   overflow: hidden;
   background: linear-gradient(130deg, #090c19, #0d1122 60%, #090b18);
 }
+.ambient-palette {
+  position: absolute;
+  inset: 0;
+}
+.ambient-cases {
+  inset: -56px;
+  background:
+    radial-gradient(ellipse at 74% 26%, #27849369, #246aa13d 36%, transparent 67%),
+    radial-gradient(ellipse at 14% 82%, #175c7e52, transparent 56%);
+}
+.ambient-graphite {
+  inset: -40px;
+  background:
+    radial-gradient(ellipse at 78% 39%, #8f99a138, #545e661f 38%, transparent 71%),
+    radial-gradient(ellipse at 20% 93%, #64707834, transparent 62%);
+}
+@media (max-width: 640px), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .ambient-palette {
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-indigo {
+    opacity: 1 !important;
+  }
+  .ambient-cases,
+  .ambient-graphite {
+    opacity: 0 !important;
+  }
+}
 .mesh-layer {
   position: absolute;
   width: clamp(410px, 71vw, 1220px);
   height: clamp(400px, 82vh, 960px);
-}
-@media (max-width: 850px), (pointer: coarse), (prefers-reduced-motion: reduce) {
-  .mesh-layer {
-    transform: none !important;
-  }
 }
 .mesh-blob {
   width: 100%;
@@ -91,54 +116,30 @@ button {
     transparent
   );
   opacity: 0.25;
-  animation: mesh-drift var(--period) ease-in-out var(--phase) infinite
-    alternate;
 }
 .mesh-blue {
   left: -22%;
   top: -26%;
   --core: #386bea;
   --edge: #2857c9a8;
-  --period: 27s;
-  --phase: -9s;
 }
 .mesh-violet {
   right: -17%;
   top: -8%;
   --core: #9c58e8;
   --edge: #753bb5a1;
-  --period: 33s;
-  --phase: -24s;
 }
 .mesh-cyan {
   left: -14%;
   bottom: -34%;
   --core: #269fb4;
   --edge: #187b97a1;
-  --period: 31s;
-  --phase: -18s;
 }
 .mesh-indigo {
   right: -13%;
   bottom: -20%;
   --core: #686de1;
   --edge: #5157bba8;
-  --period: 39s;
-  --phase: -5s;
-}
-@keyframes mesh-drift {
-  0% {
-    transform: translate(-6%, 5%) rotate(-12deg) scale(1.05, 0.86);
-    opacity: 0.2;
-  }
-  52% {
-    transform: translate(4%, -4%) rotate(9deg) scale(0.93, 1.09);
-    opacity: 0.28;
-  }
-  100% {
-    transform: translate(11%, 7%) rotate(-4deg) scale(1.17, 0.94);
-    opacity: 0.24;
-  }
 }
 .ambient-light {
   position: absolute;
@@ -586,20 +587,62 @@ h2 {
   justify-content: space-between;
   background: #11182c;
 }
+.section-title-line {
+  display: block;
+  font-weight: inherit;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .project[data-entering] {
-    animation: project-enter 275ms ease-out;
+  [data-scroll-reveal='title'][data-entering] {
+    clip-path: inset(0 -8px);
   }
+  [data-scroll-reveal='title'][data-entering] .section-title-line {
+    animation: section-title-in var(--title-duration, 450ms) cubic-bezier(.22, 1, .36, 1) both;
+  }
+  [data-scroll-reveal='block'][data-entering] {
+    animation: section-block-in var(--block-duration, 400ms) ease-out both;
+  }
+  .project[data-entering],
+  .project[data-entering] .art {
+    animation: project-enter var(--project-duration, 470ms) cubic-bezier(.22, 1, .36, 1)
+      var(--project-delay, 0ms) both;
+  }
+  .project[data-entering] .art {
+    animation-name: project-cover-in;
+  }
+  @media (min-width: 641px) and (pointer: fine) {
+    .project[data-reveal-delay='row'] {
+      --project-delay: 70ms;
+    }
+  }
+  @media (max-width: 640px), (pointer: coarse) {
+    [data-entering] {
+      --title-duration: 400ms;
+      --block-duration: 320ms;
+      --project-duration: 380ms;
+    }
+  }
+}
+@keyframes section-title-in {
+  from { translate: 0 105%; }
+  to { translate: 0 0; }
+}
+@keyframes section-block-in {
+  from { translate: 0 12px; opacity: 0.8; }
+  to { translate: 0 0; opacity: 1; }
 }
 @keyframes project-enter {
   from {
-    translate: 0 10px;
-    opacity: 0.88;
+    translate: 0 28px;
+    opacity: 0.8;
   }
   to {
     translate: 0 0;
     opacity: 1;
   }
+}
+@keyframes project-cover-in {
+  0%, 100% { scale: 1; }
+  62% { scale: 1.065; }
 }
 .art {
   position: absolute;
@@ -1744,9 +1787,6 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .mesh-blob {
-    animation: none;
   }
   .chips[aria-hidden='false'] {
     animation: none;

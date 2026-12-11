@@ -198,35 +198,8 @@ export function Projects({
   onSelect: (selection: ProjectTarget | null, source: CaseOpenSource) => void
 }) {
   const [filter, setFilter] = useState<ProjectFilter>('Все')
-  const grid = useRef<HTMLDivElement>(null)
-  const seen = useRef(new Set<string>())
   const selectedIndex = projects.findIndex((project) => project.id === selected?.id)
   const selectedProject = projects[selectedIndex]
-
-  useLayoutEffect(() => {
-    if (!grid.current || typeof IntersectionObserver === 'undefined') return
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting || !(target instanceof HTMLElement) || !target.dataset.projectId) continue
-        seen.current.add(target.dataset.projectId)
-        observer.unobserve(target)
-        if (!preference.matches) target.setAttribute('data-entering', '')
-      }
-    })
-
-    for (const card of grid.current.querySelectorAll<HTMLElement>('[data-project-id]')) {
-      const id = card.dataset.projectId
-      if (!id || seen.current.has(id)) continue
-      const { top } = card.getBoundingClientRect()
-      if (top < document.documentElement.clientHeight) {
-        seen.current.add(id)
-      } else {
-        observer.observe(card)
-      }
-    }
-    return () => observer.disconnect()
-  }, [filter])
 
   return (
     <section
@@ -235,8 +208,8 @@ export function Projects({
       aria-labelledby="projects-heading"
     >
       <div className="section-head">
-        <h2 id="projects-heading">
-          Избранные кейсы<span>.</span>
+        <h2 id="projects-heading" data-scroll-reveal="title">
+          <b className="section-title-line">Избранные кейсы<span>.</span></b>
         </h2>
         <div className="switch glass" role="group" aria-label="Фильтр кейсов">
           {categories.map((f) => (
@@ -256,18 +229,13 @@ export function Projects({
           ))}
         </div>
       </div>
-      <div ref={grid} className="project-grid">
+      <div className="project-grid">
         {projects.map(
           (p) =>
             (filter === 'Все' || filter === p.category) && (
               <m.article
                 key={p.id}
                 data-project-id={p.id}
-                onAnimationEnd={(event) => {
-                  if (event.animationName === 'project-enter' && event.target === event.currentTarget) {
-                    event.currentTarget.removeAttribute('data-entering')
-                  }
-                }}
                 whileHover={{ y: -4 }}
                 whileTap={{ scale: 0.99 }}
                 className={'project glass card-' + p.art}

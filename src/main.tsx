@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { LazyMotion, MotionConfig, m } from 'framer-motion'
 import { ArrowDown, Download, Eye, Send } from 'lucide-react'
@@ -11,6 +11,7 @@ import { AmbientBackground } from './AmbientBackground'
 import { CursorEffects } from './CursorEffects'
 import { useViewportPointer, type ViewportPointer } from './useViewportPointer'
 import { HeroPortrait } from './HeroPortrait'
+import { useScrollReveals } from './useScrollReveals'
 import { Projects } from './Projects'
 import { Experience, Skills } from './Career'
 import './style.css'
@@ -58,12 +59,9 @@ function useGlassLighting() {
   return page
 }
 
-function Hero({ pointer, section }: {
-  pointer: ViewportPointer
-  section: RefObject<HTMLElement | null>
-}) {
+function Hero({ pointer }: { pointer: ViewportPointer }) {
   return (
-    <section id="home" ref={section} className="hero" aria-labelledby="name">
+    <section id="home" className="hero" aria-labelledby="name">
       <div className="hero-copy">
         <span className="availability">
           <i /> Открыт к предложениям
@@ -73,10 +71,10 @@ function Hero({ pointer, section }: {
           <br />
           Гутников<span>.</span>
         </h1>
-        <p className="profession">
+        <p className="profession" data-scroll-reveal="block">
           Копирайтер <em>и</em> AI-маркетолог
         </p>
-        <p className="intro">
+        <p className="intro" data-scroll-reveal="block">
           Пишу и локализую контент. Работаю с Telegram-воронками,
           автоматизирую рутину и делаю короткие видео.
         </p>
@@ -113,8 +111,8 @@ function Hero({ pointer, section }: {
 function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectTarget | null>(null)
   const pointer = useViewportPointer()
-  const hero = useRef<HTMLElement>(null)
   const page = useGlassLighting()
+  useScrollReveals(page)
   const feedback = useContactCopy()
 
   function selectProject(target: ProjectTarget | null, source: CaseOpenSource) {
@@ -134,7 +132,7 @@ function App() {
   return (
     <MotionConfig reducedMotion="user" transition={spring}>
       <div ref={page} className="page">
-        <AmbientBackground pointer={pointer} hero={hero} />
+        <AmbientBackground pointer={pointer} />
         <CursorEffects pointer={pointer} />
         <a className="skip" href="#main">
           К содержанию
@@ -173,7 +171,7 @@ function App() {
             </m.a>
           </header>
           <main id="main">
-            <Hero pointer={pointer} section={hero} />
+            <Hero pointer={pointer} />
             <Projects selected={selectedProject} onSelect={selectProject} />
             <Skills dialogOpen={selectedProject !== null} />
             <Experience onOpenProject={(target) => selectProject(target, 'experience')} />
