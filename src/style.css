@@ -76,6 +76,11 @@ button {
   width: clamp(410px, 71vw, 1220px);
   height: clamp(400px, 82vh, 960px);
 }
+@media (max-width: 850px), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .mesh-layer {
+    transform: none !important;
+  }
+}
 .mesh-blob {
   width: 100%;
   height: 100%;
@@ -580,6 +585,21 @@ h2 {
   flex-direction: column;
   justify-content: space-between;
   background: #11182c;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project[data-entering] {
+    animation: project-enter 275ms ease-out;
+  }
+}
+@keyframes project-enter {
+  from {
+    translate: 0 10px;
+    opacity: 0.88;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
 }
 .art {
   position: absolute;

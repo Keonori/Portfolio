@@ -3,36 +3,21 @@ import {
   useScroll,
   useSpring,
   useTransform,
-  type MotionValue,
 } from 'framer-motion'
+import type { RefObject } from 'react'
 import type { ViewportPointer } from './useViewportPointer'
 
-const layers = [
-  { color: 'blue', travel: -94 },
-  { color: 'violet', travel: 134 },
-  { color: 'cyan', travel: -168 },
-  { color: 'indigo', travel: 68 },
-]
+const layers = ['blue', 'violet', 'cyan', 'indigo']
 
-function MeshLayer({
-  color,
-  travel,
-  progress,
+export function AmbientBackground({
+  pointer,
+  hero,
 }: {
-  color: string
-  travel: number
-  progress: MotionValue<number>
+  pointer: ViewportPointer
+  hero: RefObject<HTMLElement | null>
 }) {
-  const y = useTransform(progress, [0, 1], [0, travel])
-  return (
-    <m.div className={'mesh-layer mesh-' + color} style={{ y }}>
-      <div className="mesh-blob" />
-    </m.div>
-  )
-}
-
-export function AmbientBackground({ pointer }: { pointer: ViewportPointer }) {
-  const { scrollYProgress } = useScroll()
+  const { scrollYProgress } = useScroll({ target: hero, offset: ['start start', 'end start'] })
+  const drift = useTransform(scrollYProgress, [0, 1], [0, -24])
   const follow = { stiffness: 105, damping: 22 }
   const x = useSpring(pointer.x, follow)
   const y = useSpring(pointer.y, follow)
@@ -41,8 +26,10 @@ export function AmbientBackground({ pointer }: { pointer: ViewportPointer }) {
 
   return (
     <div className="ambient" aria-hidden="true">
-      {layers.map((layer) => (
-        <MeshLayer key={layer.color} {...layer} progress={scrollYProgress} />
+      {layers.map((color) => (
+        <m.div key={color} className={'mesh-layer mesh-' + color} style={{ y: drift }}>
+          <div className="mesh-blob" />
+        </m.div>
       ))}
       <m.div className="ambient-light" style={{ x, y, opacity }} />
     </div>

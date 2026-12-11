@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createRoot } from 'react-dom/client'
 import { LazyMotion, MotionConfig, m } from 'framer-motion'
 import { ArrowDown, Download, Eye, Send } from 'lucide-react'
@@ -58,9 +58,12 @@ function useGlassLighting() {
   return page
 }
 
-function Hero({ pointer }: { pointer: ViewportPointer }) {
+function Hero({ pointer, section }: {
+  pointer: ViewportPointer
+  section: RefObject<HTMLElement | null>
+}) {
   return (
-    <section id="home" className="hero" aria-labelledby="name">
+    <section id="home" ref={section} className="hero" aria-labelledby="name">
       <div className="hero-copy">
         <span className="availability">
           <i /> Открыт к предложениям
@@ -110,6 +113,7 @@ function Hero({ pointer }: { pointer: ViewportPointer }) {
 function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectTarget | null>(null)
   const pointer = useViewportPointer()
+  const hero = useRef<HTMLElement>(null)
   const page = useGlassLighting()
   const feedback = useContactCopy()
 
@@ -130,7 +134,7 @@ function App() {
   return (
     <MotionConfig reducedMotion="user" transition={spring}>
       <div ref={page} className="page">
-        <AmbientBackground pointer={pointer} />
+        <AmbientBackground pointer={pointer} hero={hero} />
         <CursorEffects pointer={pointer} />
         <a className="skip" href="#main">
           К содержанию
@@ -169,7 +173,7 @@ function App() {
             </m.a>
           </header>
           <main id="main">
-            <Hero pointer={pointer} />
+            <Hero pointer={pointer} section={hero} />
             <Projects selected={selectedProject} onSelect={selectProject} />
             <Skills dialogOpen={selectedProject !== null} />
             <Experience onOpenProject={(target) => selectProject(target, 'experience')} />
