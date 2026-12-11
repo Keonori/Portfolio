@@ -84,6 +84,7 @@ export function Contacts({ copy }: { copy: CopyContact }) {
   return (
     <section
       id="contacts"
+      tabIndex={-1}
       className="block-section contacts glass"
       aria-labelledby="contact-heading"
     >
@@ -153,7 +154,7 @@ export function Dock({
     let frame = 0
     const update = () => {
       frame = 0
-      const threshold = window.innerHeight * 0.42
+      const threshold = Math.min(120, window.innerHeight * 0.25)
       const current = anchors
         .filter((el) => el && el.getBoundingClientRect().top <= threshold)
         .at(-1)

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { attachmentDuration, CasePlayback, projectDuration } from './Autoplay'
 import { CaseTabs } from './CaseTabs'
-import type { ProjectImage, SmmTopic } from './content'
+import { atlasRoute, fungiSummer, type ProjectImage, type SmmTopic } from './content'
 import { media } from './motion'
 
 type Publication = ProjectImage & { link?: { href: string; label: string } }
@@ -25,11 +25,7 @@ const smmProjects: Record<SmmTopic, SmmProject> = {
     description: 'Вёл Instagram и Telegram, составлял контент-планы, готовил визуалы в Figma и снимал короткие видео. Работал над контентом для YouTube и сводил охваты и реакции в отчётах.',
     materials: [
       {
-        asset: 'smm-atlas-route',
-        width: 528,
-        height: 660,
-        alt: 'Автобус «Атлас» на фоне иллюстрации Санкт-Петербурга',
-        caption: 'Анонс нового маршрута до Санкт-Петербурга',
+        ...atlasRoute,
         link: { href: 'https://www.instagram.com/p/DHLRezytPmQ/', label: 'Открыть пост' },
       },
       {
@@ -53,11 +49,7 @@ const smmProjects: Record<SmmTopic, SmmProject> = {
     description: 'Вёл Instagram, Telegram, TikTok и VK школы 2D/3D-графики и геймдева. Писал экспертные посты и анонсы курсов, готовил материалы вместе с преподавателями и художниками.',
     materials: [
       {
-        asset: 'smm-fungi-summer',
-        width: 600,
-        height: 600,
-        alt: 'Оранжевая карточка летней акции с иллюстрацией персонажа',
-        caption: 'Летняя акция FUNGI Studio',
+        ...fungiSummer,
         link: { href: 'https://www.instagram.com/p/CtBnH7kIGks/', label: 'Открыть пост' },
       },
       {
@@ -140,6 +132,7 @@ function Publications({
           width={publication.width}
           height={publication.height}
           alt={publication.alt}
+          loading="lazy"
           decoding="async"
         />
         <figcaption>

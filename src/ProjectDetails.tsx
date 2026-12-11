@@ -10,6 +10,7 @@ import type {
 } from './content'
 import { CasePlayback, projectDuration } from './Autoplay'
 import { CaseTabs } from './CaseTabs'
+import { atlasReelPoster } from './content'
 import { media } from './motion'
 import { Smm } from './Smm'
 
@@ -71,6 +72,7 @@ function CaseImage({
         width={width}
         height={height}
         alt={alt}
+        loading="lazy"
         decoding="async"
       />
       <figcaption>{caption}</figcaption>
@@ -97,10 +99,10 @@ function VideoPoster({ asset, children }: { asset: string; children: ReactNode }
 
 function CaseVideos({ videos }: { videos: ProjectVideo[] }) {
   const [activeVideo, setActiveVideo] = useState<string | null>(null)
-  const player = useRef<HTMLIFrameElement>(null)
+  const playerFrame = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    player.current?.focus({ preventScroll: true })
+    playerFrame.current?.focus({ preventScroll: true })
   }, [activeVideo])
 
   return (
@@ -114,10 +116,15 @@ function CaseVideos({ videos }: { videos: ProjectVideo[] }) {
           >
             <figure className="case-video">
               <figcaption>{title}</figcaption>
-              <div className="case-video-frame">
+              <div
+                className="case-video-frame"
+                ref={activeVideo === youtubeId ? playerFrame : undefined}
+                tabIndex={activeVideo === youtubeId ? -1 : undefined}
+                role={activeVideo === youtubeId ? 'group' : undefined}
+                aria-label={activeVideo === youtubeId ? 'Плеер YouTube' : undefined}
+              >
                 {activeVideo === youtubeId ? (
                   <iframe
-                    ref={player}
                     src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&playsinline=1`}
                     title={title}
                     allow="autoplay; encrypted-media; picture-in-picture"
@@ -267,7 +274,7 @@ function Influence({
               target="_blank"
               rel="noreferrer"
             >
-              <VideoPoster asset="atlas-reel-cover">
+              <VideoPoster asset={atlasReelPoster.asset}>
                 Смотреть Reel <ArrowUpRight size={16} aria-hidden="true" />
               </VideoPoster>
             </a>

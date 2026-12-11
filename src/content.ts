@@ -50,13 +50,35 @@ export type ProjectVideo = {
   proof?: ProjectImage
 }
 
+export const atlasReelPoster = {
+  asset: 'atlas-reel-cover',
+  width: 360,
+  height: 640,
+  alt: 'Кадр из интеграции «Атласа» с ludasmokot',
+}
+
+export const atlasRoute: ProjectImage = {
+  asset: 'smm-atlas-route',
+  width: 528,
+  height: 660,
+  alt: 'Автобус «Атлас» на фоне иллюстрации Санкт-Петербурга',
+  caption: 'Анонс нового маршрута до Санкт-Петербурга',
+}
+
+export const fungiSummer: ProjectImage = {
+  asset: 'smm-fungi-summer',
+  width: 600,
+  height: 600,
+  alt: 'Оранжевая карточка летней акции с иллюстрацией персонажа',
+  caption: 'Летняя акция FUNGI Studio',
+}
+
 export type ProjectFact = { title: string; text: string }
 
 export interface Project {
   id: ProjectId
   title: string
   category: ProjectCategory
-  art: number
   summary: string
   evidence: string
   details?: ProjectFact[]
@@ -71,7 +93,6 @@ export const projects: Project[] = [
     id: 'ai-video',
     title: 'AI-видеопродакшн',
     category: 'AI',
-    art: 1,
     summary: 'Короткие видео для YouTube. От сценария и визуалов до озвучки, субтитров и сборки.',
     evidence: `${shortViews} просмотров у одного YouTube Short`,
     details: [
@@ -122,7 +143,6 @@ export const projects: Project[] = [
     id: 'telegram-funnels',
     title: 'Telegram-воронки и аналитика',
     category: 'Контент',
-    art: 2,
     summary: 'Тексты для цепочек и сверка подписок, лидов и конверсии по гео и источникам.',
     evidence: 'Демо-калькулятор конверсии по источникам',
     details: [
@@ -146,7 +166,6 @@ export const projects: Project[] = [
     id: 'influence',
     title: 'Influence Marketing',
     category: 'Инфлюенс',
-    art: 3,
     summary: 'Подбор авторов, медиапланы и сопровождение интеграций.',
     evidence: 'Атлас, Zorka.Agency, Advy AI',
   },
@@ -154,7 +173,6 @@ export const projects: Project[] = [
     id: 'smm',
     title: 'SMM и сообщества',
     category: 'Контент',
-    art: 4,
     summary: 'Контент для брендов и игровых сообществ, от сторис до локализации патчноутов.',
     evidence: 'Посты «Атласа» и FUNGI Studio, перевод для Brawlhalla RU',
   },
@@ -162,7 +180,6 @@ export const projects: Project[] = [
     id: 'neurostream',
     title: 'Нейростример',
     category: 'AI',
-    art: 0,
     summary: 'Голосовые ответы на чат, автоматические реплики и реакции на выигрыши в записанном демо.',
     evidence: 'Кадр из записи',
     details: [

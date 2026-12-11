@@ -2,17 +2,25 @@ import {
   Component,
   lazy,
   Suspense,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
 } from 'react'
 import { m } from 'framer-motion'
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { projects, type Project, type ProjectCategory, type ProjectTarget } from './content'
-import { media, press } from './motion'
+import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react'
+import {
+  projects,
+  shortViews,
+  type Project,
+  type ProjectCategory,
+  type ProjectTarget,
+  type ProjectVideo,
+} from './content'
+import { press } from './motion'
 import { captureAnalytics, type CaseOpenSource } from './analytics'
+import { ProjectArtwork, ProjectStill, shortPoster } from './ProjectArtwork'
+import { ReelSequence } from './ReelSequence'
 
 const ProjectDetails = lazy(() => import('./ProjectDetails'))
 
@@ -22,41 +30,126 @@ const categories: ProjectFilter[] = [
   ...new Set(projects.map((project) => project.category)),
 ]
 
-function ProjectArt({ index, eager = false }: { index: number; eager?: boolean }) {
-  const art = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(
-    eager || typeof IntersectionObserver === 'undefined',
-  )
+type OpenCase = (project: Project) => void
 
-  useEffect(() => {
-    if (visible || !art.current) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return
-        setVisible(true)
-        observer.disconnect()
-      },
-      { rootMargin: '64px' },
-    )
-    observer.observe(art.current)
-    return () => observer.disconnect()
-  }, [visible])
-
+function CaseLink({ project, onOpen }: { project: Project; onOpen: OpenCase }) {
   return (
-    <div ref={art} className={'art art-' + index} aria-hidden="true">
-      <i className="art-grid" />
-      <i className="art-ring" />
-      <i className="art-ring second" />
-      {visible && (
-        <img
-          src={media('case-' + index)}
-          decoding="async"
-          width="660"
-          height="480"
-          alt=""
-        />
-      )}
+    <button
+      type="button"
+      className="case-link"
+      aria-label={`Открыть кейс «${project.title}»`}
+      aria-haspopup="dialog"
+      onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true })
+        onOpen(project)
+      }}
+    >
+      Открыть кейс <ArrowUpRight size={16} aria-hidden="true" />
+    </button>
+  )
+}
+
+function ProjectLead({ project }: { project: Project }) {
+  return (
+    <div className="project-copy">
+      <span className="category">{project.category}</span>
+      <h3 id={`case-${project.id}`}>{project.title}</h3>
+      <p>{project.summary}</p>
     </div>
+  )
+}
+
+function FeaturedReel({
+  project,
+  video,
+  onOpen,
+}: {
+  project: Project
+  video: ProjectVideo
+  onOpen: OpenCase
+}) {
+  const poster = shortPoster(video.poster)
+  return (
+    <article className="featured-reel" aria-labelledby={`case-${project.id}`}>
+      <div className="wrap">
+        <div className="reel-intro">
+          <ProjectLead project={project} />
+          <figure className="reel-cover">
+            <div className="reel-cover-window">
+              <ProjectStill image={poster} />
+            </div>
+            <figcaption>Постер YouTube Short</figcaption>
+          </figure>
+          <div className="reel-result">
+            <p className="reel-views">
+              <strong>{shortViews}</strong>{' '}
+              <span>просмотров у одного YouTube Short</span>
+            </p>
+            <a
+              className="action primary"
+              href={`https://www.youtube.com/shorts/${video.youtubeId}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Play size={16} aria-hidden="true" /> Смотреть Short
+            </a>
+            <CaseLink project={project} onOpen={onOpen} />
+          </div>
+        </div>
+        <ReelSequence poster={poster} brief={project.details?.[0]?.text ?? project.summary} />
+      </div>
+    </article>
+  )
+}
+
+function FunnelProject({
+  project,
+  steps,
+  onOpen,
+}: {
+  project: Project
+  steps: string[]
+  onOpen: OpenCase
+}) {
+  return (
+    <article className="funnel-project" aria-labelledby={`case-${project.id}`}>
+      <div className="wrap funnel-layout">
+        <div className="project-description">
+          <ProjectLead project={project} />
+          <p className="project-evidence">{project.evidence}</p>
+          <CaseLink project={project} onOpen={onOpen} />
+        </div>
+        <figure className="funnel-preview">
+          <figcaption>Схема Telegram-воронки</figcaption>
+          <ol role="list">
+            {steps.map((step, index) => (
+              <li key={step}>
+                {index > 0 && <ArrowDown size={16} aria-hidden="true" />}
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </figure>
+      </div>
+    </article>
+  )
+}
+
+function GalleryProject({ project, onOpen }: { project: Project; onOpen: OpenCase }) {
+  return (
+    <article
+      className={`gallery-project project-${project.id}`}
+      aria-labelledby={`case-${project.id}`}
+    >
+      <div className="gallery-art">
+        <ProjectArtwork project={project} />
+      </div>
+      <div className="project-description">
+        <ProjectLead project={project} />
+        <p className="project-evidence">{project.evidence}</p>
+        <CaseLink project={project} onOpen={onOpen} />
+      </div>
+    </article>
   )
 }
 
@@ -94,22 +187,29 @@ function Details({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const scroll = useRef<HTMLDivElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
   const [playbackTarget, setPlaybackTarget] = useState<HTMLDivElement | null>(null)
   const rotating = project.id === 'influence' || project.id === 'smm'
+  const hasArtwork = !project.funnel?.length
 
   useLayoutEffect(() => {
     if (scroll.current) scroll.current.scrollTop = 0
   }, [project.id])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current
     if (!dialog) return
+    const opener = document.activeElement
     dialog.showModal()
-    const previous = document.body.style.overflow
+    closeButton.current?.focus({ preventScroll: true })
+    const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
-      dialog.close()
-      document.body.style.overflow = previous
+      if (dialog.open) dialog.close()
+      document.body.style.overflow = previousOverflow
+      if (opener instanceof HTMLElement && opener.isConnected) {
+        opener.focus({ preventScroll: true })
+      }
     }
   }, [])
 
@@ -118,7 +218,10 @@ function Details({
       ref={ref}
       className={'glass detail' + (rotating ? ' detail-rotating' : '')}
       aria-labelledby="modal-title"
-      onClose={close}
+      onCancel={(event) => {
+        event.preventDefault()
+        close()
+      }}
       onClick={(e) => {
         if (e.target !== e.currentTarget) return
         const rect = e.currentTarget.getBoundingClientRect()
@@ -128,24 +231,28 @@ function Details({
           e.clientY < rect.top ||
           e.clientY > rect.bottom
         )
-          e.currentTarget.close()
+          close()
       }}
     >
       <div className="detail-scroll" ref={scroll}>
         <div className="detail-controls">
           <m.button
             {...press}
+            ref={closeButton}
+            type="button"
             className="glass circle close"
             aria-label="Закрыть кейс"
-            onClick={() => ref.current?.close()}
+            onClick={close}
           >
             <X size={20} />
           </m.button>
         </div>
         <m.article initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="modal-art">
-            <ProjectArt index={project.art} eager />
-          </div>
+          {hasArtwork && (
+            <div className={`modal-art project-${project.id}`}>
+              <ProjectArtwork project={project} />
+            </div>
+          )}
           <div className="detail-text">
             <h2 id="modal-title">{project.title}</h2>
             <DetailsBoundary key={project.id}>
@@ -200,68 +307,55 @@ export function Projects({
   const [filter, setFilter] = useState<ProjectFilter>('Все')
   const selectedIndex = projects.findIndex((project) => project.id === selected?.id)
   const selectedProject = projects[selectedIndex]
+  const visible = projects.filter((project) => filter === 'Все' || filter === project.category)
+  const featured = visible.find((project) => project.id === 'ai-video')
+  const video = featured?.videos?.[0]
+  const funnel = visible.find((project) => project.id === 'telegram-funnels')
+  const gallery = visible.filter((project) =>
+    (!video || project !== featured) && (!funnel?.funnel?.length || project !== funnel),
+  )
+  const openProject: OpenCase = (project) => onSelect({ id: project.id }, 'projects')
+
   return (
     <section
       id="projects"
-      className="block-section"
+      tabIndex={-1}
+      className="projects"
+      data-filter={filter}
       aria-labelledby="projects-heading"
     >
-      <div className="section-head">
-        <h2 id="projects-heading">
-          Избранные кейсы<span>.</span>
-        </h2>
-        <div className="switch glass" role="group" aria-label="Фильтр кейсов">
-          {categories.map((f) => (
-            <m.button
-              {...press}
-              key={f}
-              onClick={() => {
-                if (f === filter) return
-                setFilter(f)
-                captureAnalytics('project_filter_changed', { filter: f })
-              }}
-              aria-pressed={filter === f}
-            >
-              {filter === f && <i />}
-              <span>{f}</span>
-            </m.button>
-          ))}
+      <div className="projects-header">
+        <div className="wrap section-head">
+          <h2 id="projects-heading">
+            Избранные кейсы<span>.</span>
+          </h2>
+          <div className="switch" role="group" aria-label="Фильтр кейсов">
+            {categories.map((category) => (
+              <button
+                type="button"
+                key={category}
+                onClick={() => {
+                  if (category === filter) return
+                  setFilter(category)
+                  captureAnalytics('project_filter_changed', { filter: category })
+                }}
+                aria-pressed={filter === category}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-      <div className="project-grid">
-        {projects.map(
-          (p) =>
-            (filter === 'Все' || filter === p.category) && (
-              <m.article
-                key={p.id}
-                whileHover={{ y: -4 }}
-                whileTap={{ scale: 0.99 }}
-                className={'project glass card-' + p.art}
-              >
-                <ProjectArt index={p.art} />
-                <div className="project-top">
-                  <span className="category">{p.category}</span>
-                  <span className="corner" aria-hidden="true">
-                    <ArrowUpRight size={17} />
-                  </span>
-                </div>
-                <div className="project-copy">
-                  <h3>
-                    <button
-                      className="project-open"
-                      onClick={() => onSelect({ id: p.id }, 'projects')}
-                      aria-haspopup="dialog"
-                    >
-                      {p.title}
-                    </button>
-                  </h3>
-                  <p>{p.summary}</p>
-                  <small>{p.evidence}</small>
-                </div>
-              </m.article>
-            ),
-        )}
-      </div>
+      {featured && video && <FeaturedReel project={featured} video={video} onOpen={openProject} />}
+      {funnel?.funnel?.length ? (
+        <FunnelProject project={funnel} steps={funnel.funnel} onOpen={openProject} />
+      ) : null}
+      {gallery.length > 0 && (
+        <div className="wrap project-gallery">
+          {gallery.map((project) => <GalleryProject key={project.id} project={project} onOpen={openProject} />)}
+        </div>
+      )}
       {selected && selectedProject && (
         <Details
           project={selectedProject}
