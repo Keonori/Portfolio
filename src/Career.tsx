@@ -38,7 +38,6 @@ export function Skills({ dialogOpen }: { dialogOpen: boolean }) {
   return (
     <section
       id="skills"
-      tabIndex={-1}
       className="block-section"
       aria-labelledby="skills-heading"
     >
@@ -91,7 +90,6 @@ export function Experience({
   return (
     <section
       id="experience"
-      tabIndex={-1}
       className="block-section"
       aria-labelledby="experience-heading"
     >
@@ -148,10 +146,7 @@ export function Experience({
                           {...press}
                           type="button"
                           aria-haspopup="dialog"
-                          onClick={(event) => {
-                            event.currentTarget.focus({ preventScroll: true })
-                            onOpenProject(target)
-                          }}
+                          onClick={() => onOpenProject(target)}
                         >
                           {project.title}
                         </m.button>
