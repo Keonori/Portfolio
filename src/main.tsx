@@ -37,7 +37,7 @@ function Hero() {
           <i />
         </div>
         <h1 id="name">Артур Гутников</h1>
-        <p>Копирайтер и AI-маркетолог</p>
+        <p>Контент-маркетолог</p>
         <div className="hero-actions">
           <m.a {...press} href="#projects" className="action primary">
             Смотреть кейсы <ArrowDown size={17} />
