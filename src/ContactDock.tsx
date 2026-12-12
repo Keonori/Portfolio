@@ -218,7 +218,7 @@ export function Dock({
           )}
         </AnimatePresence>
       </div>
-      <nav className="dock glass" aria-label="Быстрая навигация">
+      <nav className="dock glass" hidden={section === 'home'} aria-label="Быстрая навигация">
         {sections.map(({ id, title, icon: Icon }) => (
           <m.a
             {...press}

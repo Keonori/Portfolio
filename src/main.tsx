@@ -2,13 +2,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { LazyMotion, MotionConfig, m } from 'framer-motion'
-import { ArrowDown, Download, Eye, Send } from 'lucide-react'
-import { contacts, projects, shortViews, type ProjectTarget } from './content'
+import { ArrowDown, Download, Send } from 'lucide-react'
+import { contacts, projects, type ProjectTarget } from './content'
 import { captureAnalytics, startAnalytics, type CaseOpenSource } from './analytics'
 import { press, spring } from './motion'
 import { Contacts, Dock, sections, useContactCopy } from './ContactDock'
-import { AmbientBackground } from './AmbientBackground'
-import { CursorEffects } from './CursorEffects'
 import { useViewportPointer, type ViewportPointer } from './useViewportPointer'
 import { HeroPortrait } from './HeroPortrait'
 import { useScrollReveals } from './useScrollReveals'
@@ -64,7 +62,7 @@ function Hero({ pointer }: { pointer: ViewportPointer }) {
     <section id="home" className="hero" aria-labelledby="name">
       <div className="hero-copy">
         <span className="availability">
-          <i /> Открыт к предложениям
+          <i /> Открыт к предложениям <span>Минск, Беларусь</span>
         </span>
         <h1 id="name">
           Артур
@@ -72,11 +70,14 @@ function Hero({ pointer }: { pointer: ViewportPointer }) {
           Гутников<span>.</span>
         </h1>
         <p className="profession" data-scroll-reveal="block">
-          Копирайтер <em>и</em> AI-маркетолог
+          Копирайтер и <em>AI-маркетолог
+            <svg viewBox="0 0 220 16" aria-hidden="true">
+              <path d="M3 12 Q96 -1 216 5 Q158 5 88 13" />
+            </svg>
+          </em>
         </p>
         <p className="intro" data-scroll-reveal="block">
-          Пишу и локализую контент. Работаю с Telegram-воронками,
-          автоматизирую рутину и делаю короткие видео.
+          Пишу и локализую тексты, собираю воронки в Telegram и делаю короткие видео с помощью AI.
         </p>
         <div className="hero-actions">
           <m.a {...press} href="#projects" className="glass action primary">
@@ -95,13 +96,6 @@ function Hero({ pointer }: { pointer: ViewportPointer }) {
             <Send size={15} /> Написать в Telegram
           </m.a>
         </div>
-        <p className="metric glass">
-          <span className="metric-icon" aria-hidden="true">
-            <Eye size={18} />
-          </span>
-          <strong>{shortViews}</strong>{' '}
-          <span className="metric-label">просмотров у одного YouTube Short</span>
-        </p>
       </div>
       <HeroPortrait pointer={pointer} />
     </section>
@@ -132,8 +126,6 @@ function App() {
   return (
     <MotionConfig reducedMotion="user" transition={spring}>
       <div ref={page} className="page">
-        <AmbientBackground pointer={pointer} />
-        <CursorEffects pointer={pointer} />
         <a className="skip" href="#main">
           К содержанию
         </a>
@@ -147,11 +139,9 @@ function App() {
                 height="34"
               />
               <strong>Гутников</strong>
-              <i />
-              Портфолио
             </m.a>
-            <nav className="topnav glass" aria-label="Разделы">
-              {sections.slice(1, -1).map((s) => (
+            <nav className="topnav" aria-label="Разделы">
+              {sections.slice(1).map((s) => (
                 <m.a {...press} key={s.id} href={'#' + s.id}>
                   {s.title}
                 </m.a>
@@ -167,7 +157,7 @@ function App() {
               }
               aria-label="Скачать резюме в PDF"
             >
-              <Download size={15} /> Резюме PDF
+              <Download size={15} /> Резюме
             </m.a>
           </header>
           <main id="main">

@@ -44,9 +44,6 @@ function ProjectArt({ index, eager = false }: { index: number; eager?: boolean }
 
   return (
     <div ref={art} className={'art art-' + index} aria-hidden="true">
-      <i className="art-grid" />
-      <i className="art-ring" />
-      <i className="art-ring second" />
       {visible && (
         <img
           src={media('case-' + index)}
