@@ -7,6 +7,7 @@ import { contacts, projects, type ProjectTarget } from './content'
 import { captureAnalytics, startAnalytics, type CaseOpenSource } from './analytics'
 import { press, spring } from './motion'
 import { Contacts, Dock, sections, useContactCopy } from './ContactDock'
+import { CursorEffects } from './CursorEffects'
 import { Crystal } from './Crystal'
 import { Projects } from './Projects'
 import { Experience, Skills } from './Career'
@@ -16,6 +17,7 @@ const loadMotion = () => import('./features').then((module) => module.default)
 
 function Hero() {
   const reduced = useReducedMotion()
+  const touch = matchMedia('(pointer: coarse)').matches
   const [paused, setPaused] = useState(false)
   const [available, setAvailable] = useState(true)
   const unavailable = useCallback(() => setAvailable(false), [])
@@ -26,10 +28,10 @@ function Hero() {
   const y = useTransform(scrollYProgress, [0,1], ['0%', '55%'])
   return (
     <section id="home" ref={hero} className="hero" aria-labelledby="name">
-      <m.div className="sky" style={reduced ? undefined : {y}}>
-        {available && <Crystal paused={paused || !!reduced} unavailable={unavailable} />}
+      <m.div className="sky" style={reduced || paused || !available || touch ? undefined : {y}}>
+        {available && <Crystal touch={touch} paused={paused || !!reduced} unavailable={unavailable} />}
       </m.div>
-      <m.div className="hero-copy" style={reduced ? undefined : {scale,opacity}}>
+      <m.div className="hero-copy" style={reduced || touch ? undefined : {scale,opacity}}>
         <div className="portrait glass">
           <img src={import.meta.env.BASE_URL+'media/artur.webp'} alt="Артур Гутников" />
           <i />
@@ -131,6 +133,7 @@ function App() {
           </footer>
         </div>
         <Dock {...feedback} />
+        <CursorEffects />
       </div>
     </MotionConfig>
   )

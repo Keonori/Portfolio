@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 
 // A twisted, elliptical tube sampled as a single triangle strip.
-const vertex = `#version 300 es
+const vertex = (rows: number, segments: number) => `#version 300 es
+const int stripSize = 2 * (${segments} + 1);
 uniform vec2 viewport;
 uniform vec2 pointer;
 uniform float time;
@@ -22,9 +23,9 @@ vec3 surface(float u,float v) {
   return p;
 }
 void main() {
-  int row=gl_VertexID/218;
-  int i=gl_VertexID%218;
-  uv=vec2(float(row+i%2)/260., float(i/2)/108.)*6.2831853;
+  int row=gl_VertexID/stripSize;
+  int i=gl_VertexID%stripSize;
+  uv=vec2(float(row+i%2)/${rows}., float(i/2)/${segments}.)*6.2831853;
   float u=uv.x,v=uv.y;
   world=surface(u,v);
   normal=normalize(cross(surface(u+.001,v)-surface(u-.001,v),surface(u,v+.001)-surface(u,v-.001)));
@@ -72,12 +73,15 @@ void main() {
   color=vec4(c,1.);
 }`
 
-function createScene(canvas: HTMLCanvasElement) {
+function createScene(canvas: HTMLCanvasElement, touch: boolean) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true })
   if (!gl) return
+  const rows = touch ? 160 : 260
+  const segments = touch ? 64 : 108
+  const vertexCount = 2 * (segments + 1) * rows
   const program = gl.createProgram()
   if (!program) return
-  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertex(rows, segments)], [gl.FRAGMENT_SHADER, fragment]] as const) {
     const shader = gl.createShader(type)
     if (!shader) return
     gl.shaderSource(shader, source)
@@ -97,7 +101,7 @@ function createScene(canvas: HTMLCanvasElement) {
   const viewport = uniform('viewport')
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas
-    const ratio = Math.min(devicePixelRatio, 1.5, Math.sqrt(1700000 / Math.max(1,w*h)))
+    const ratio = Math.min(devicePixelRatio, touch ? 1 : 1.5, Math.sqrt(1700000 / Math.max(1,w*h)))
     canvas.width = Math.round(w * ratio)
     canvas.height = Math.round(h * ratio)
     gl.viewport(0,0,canvas.width,canvas.height)
@@ -110,13 +114,13 @@ function createScene(canvas: HTMLCanvasElement) {
       gl.uniform1f(time,t)
       gl.uniform1f(travel,progress)
       gl.uniform2f(pointer,x,y)
-      gl.drawArrays(gl.TRIANGLE_STRIP,0,218*260)
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, vertexCount)
     },
     dispose: () => gl.deleteProgram(program),
   }
 }
 
-export function Crystal({ paused, unavailable }: { paused: boolean; unavailable: () => void }) {
+export function Crystal({ paused, touch, unavailable }: { paused: boolean; touch: boolean; unavailable: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const elapsed = useRef(0)
   useEffect(() => {
@@ -126,7 +130,7 @@ export function Crystal({ paused, unavailable }: { paused: boolean; unavailable:
       node.classList.remove('ready')
       return
     }
-    const scene = createScene(node)
+    const scene = createScene(node, touch)
     if (!scene) return unavailable()
     let frame = 0, last = 0, x = 0, y = 0, targetX = 0, targetY = 0
     const move = (e: PointerEvent) => {
@@ -141,21 +145,36 @@ export function Crystal({ paused, unavailable }: { paused: boolean; unavailable:
       last = now
       x += (targetX-x)*.1
       y += (targetY-y)*.1
-      scene.draw(elapsed.current,Math.min(1,scrollY/innerHeight),x,y)
+      scene.draw(elapsed.current, touch ? 0 : Math.min(1, scrollY / innerHeight), x, y)
       node.classList.add('ready')
     }
     const stop = () => {
       cancelAnimationFrame(frame)
       frame = 0
     }
+    let visible = false
+    let idleTimer: number | undefined
+    const resume = () => {
+      idleTimer = undefined
+      if (visible && !frame) frame = requestAnimationFrame(render)
+    }
+    // Keep the last frame on screen during touch scrolling and momentum.
+    const scroll = () => {
+      if (!visible) return
+      stop()
+      window.clearTimeout(idleTimer)
+      idleTimer = window.setTimeout(resume, 180)
+    }
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) stop()
-      else if (!frame) frame = requestAnimationFrame(render)
+      visible = entry.isIntersecting
+      if (!visible) stop()
+      else if (idleTimer === undefined) resume()
     })
     const resize = new ResizeObserver(scene.resize)
     const lost = () => { stop(); node.classList.remove('ready'); unavailable() }
     node.addEventListener('webglcontextlost',lost)
-    window.addEventListener('pointermove',move)
+    if (touch) window.addEventListener('scroll', scroll, { passive: true })
+    else window.addEventListener('pointermove', move)
     resize.observe(node)
     observer.observe(node)
     return () => {
@@ -163,9 +182,11 @@ export function Crystal({ paused, unavailable }: { paused: boolean; unavailable:
       resize.disconnect()
       observer.disconnect()
       node.removeEventListener('webglcontextlost',lost)
-      window.removeEventListener('pointermove',move)
+      window.clearTimeout(idleTimer)
+      window.removeEventListener('scroll', scroll)
+      window.removeEventListener('pointermove', move)
       scene.dispose()
     }
-  }, [paused, unavailable])
+  }, [paused, touch, unavailable])
   return <canvas className="crystal" ref={canvas} aria-hidden="true" />
 }

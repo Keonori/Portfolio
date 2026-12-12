@@ -99,7 +99,14 @@ header { top: 30px }
   background: radial-gradient(ellipse at center,#040817cb,#05091c66 36%,transparent 65%), linear-gradient(#05081799, transparent 26% 68%, #050817 100%);
 }
 .hero-copy { text-align: center; display: grid; justify-items: center }
-.portrait { width: clamp(86px,12vh,128px); aspect-ratio: 1; border-radius: 50%; padding: 5px }
+.portrait {
+  --diameter: clamp(86px, 12svh, 128px);
+  width: var(--diameter);
+  height: var(--diameter);
+  border-radius: 50%;
+  padding: 5px;
+  align-self: center;
+}
 .portrait img { border-radius: inherit; width: 100%; height: 100%; object-fit: cover }
 .portrait i { position: absolute; bottom: 8%; right: 8%; width: 17%; height: 17%; border: 3px solid #102041 }
 h1 {
@@ -139,6 +146,15 @@ h1 {
   z-index: -1;
 }
 .sky:has(.ready)::before { visibility: hidden }
+@media (pointer: coarse) {
+  header .glass, .hero .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: #13244999;
+  }
+  .hero .hero-copy > * { animation-name: mobile-enter }
+  @keyframes mobile-enter { from { opacity: 0; translate: 0 12px } }
+}
 @media (orientation: portrait) {
   .sky::before { background-image: url('./crystal-tall.webp') }
 }
@@ -219,9 +235,11 @@ h2 sup {
   place-items: center;
   container-type: size;
 }
-.covers, .influence { display: grid; place-items: center; width: 100%; height: 100% }
+.covers, .influence { position: absolute; inset: 0 }
 .covers img, .influence img, .stream {
   position: absolute;
+  inset: 0;
+  margin: auto;
   height: 78%;
   max-width: 75%;
   object-fit: cover;
@@ -1212,3 +1230,53 @@ footer {
 }
 .hero .primary { border: 1px solid transparent }
 #contacts h2 b { font-weight: 550 }
+.cursor-companion,
+.cursor-companion * {
+  pointer-events: none;
+}
+.cursor-companion {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 7;
+}
+.cursor-cat {
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  width: 28px;
+  height: 28px;
+}
+.cursor-cat svg {
+  display: block;
+  overflow: visible;
+  transform-origin: center 67%;
+  filter: drop-shadow(0 0 3px #a5bcff85) drop-shadow(0 1px 5px #627bff63);
+}
+.cursor-cat-eyes {
+  filter: drop-shadow(0 0 1px #b1e6ff);
+}
+.cursor-paw {
+  position: absolute;
+  margin: -4.5px 0 0 -4.5px;
+  color: #b8caff;
+  filter: drop-shadow(0 0 2px #839bff90);
+  animation: cursor-paw-fade 0.9s ease-out both;
+}
+.cursor-paw svg {
+  display: block;
+}
+@keyframes cursor-paw-fade {
+  0% {
+    opacity: 0.52;
+    scale: 0.76;
+  }
+  18% {
+    opacity: 0.45;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.68;
+  }
+}

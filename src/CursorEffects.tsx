@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { cancelFrame, frame, m, useSpring, useTransform, useVelocity } from 'framer-motion'
-import type { ViewportPointer } from './useViewportPointer'
+import { useViewportPointer } from './useViewportPointer'
 
 const cursorMedia = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
 const followSpring = { stiffness: 280, damping: 28, mass: 0.75 }
@@ -19,7 +19,8 @@ function offsetFromPointer(position: number, viewportSize: number) {
   return Math.max(edgePadding, position - catOffset)
 }
 
-function MouseEffects({ pointer: { x, y, visible } }: { pointer: ViewportPointer }) {
+function MouseEffects() {
+  const { x, y, visible } = useViewportPointer()
   const catX = useSpring(0, followSpring)
   const catY = useSpring(0, followSpring)
   const velocityX = useVelocity(catX)
@@ -158,7 +159,7 @@ function MouseEffects({ pointer: { x, y, visible } }: { pointer: ViewportPointer
   )
 }
 
-export function CursorEffects({ pointer }: { pointer: ViewportPointer }) {
+export function CursorEffects() {
   const [enabled, setEnabled] = useState(false)
 
   useEffect(() => {
@@ -169,5 +170,5 @@ export function CursorEffects({ pointer }: { pointer: ViewportPointer }) {
     return () => media.removeEventListener('change', update)
   }, [])
 
-  return enabled ? <MouseEffects pointer={pointer} /> : null
+  return enabled ? <MouseEffects /> : null
 }
