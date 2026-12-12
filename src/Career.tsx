@@ -43,10 +43,13 @@ export function Skills({ dialogOpen }: { dialogOpen: boolean }) {
     >
       <div className="section-head">
         <h2 id="skills-heading" data-scroll-reveal="title">
-          <b className="section-title-line">Стек и навыки<span>.</span></b>
+          Обо мне
         </h2>
+        <p>Я Артур, копирайтер из Минска. С 2022 года работаю с игровыми сообществами, брендами и IT-продуктами.</p>
+        <p>Пишу и локализую тексты, собираю воронки в Telegram и автоматизирую создание коротких видео.</p>
       </div>
       <div className="skill-box glass" ref={box}>
+        <h3>Стек и навыки</h3>
         <div className="skill-heading">
           <div className="skill-tabs" role="group" aria-label="Группы навыков">
             {groups.map((key) => (
@@ -95,7 +98,7 @@ export function Experience({
     >
       <div className="section-head">
         <h2 id="experience-heading" data-scroll-reveal="title">
-          <b className="section-title-line">Опыт<span>.</span></b>
+          Опыт работы
         </h2>
       </div>
       <div className="work-list glass">

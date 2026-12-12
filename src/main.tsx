@@ -1,112 +1,66 @@
 /// <reference types="vite/client" />
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { LazyMotion, MotionConfig, m } from 'framer-motion'
-import { ArrowDown, Download, Send } from 'lucide-react'
+import { LazyMotion, MotionConfig, m, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { ArrowDown, Download, Send, MapPin, Pause, Play, ChevronDown } from 'lucide-react'
 import { contacts, projects, type ProjectTarget } from './content'
 import { captureAnalytics, startAnalytics, type CaseOpenSource } from './analytics'
 import { press, spring } from './motion'
 import { Contacts, Dock, sections, useContactCopy } from './ContactDock'
-import { useViewportPointer, type ViewportPointer } from './useViewportPointer'
-import { HeroPortrait } from './HeroPortrait'
-import { useScrollReveals } from './useScrollReveals'
+import { Crystal } from './Crystal'
 import { Projects } from './Projects'
 import { Experience, Skills } from './Career'
 import './style.css'
 
 const loadMotion = () => import('./features').then((module) => module.default)
 
-function useGlassLighting() {
-  const page = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const root = page.current
-    if (!root || !matchMedia('(any-hover: hover)').matches) return
-    let previous: HTMLElement | null = null
-    let frame = 0
-    const reset = () => {
-      cancelAnimationFrame(frame)
-      previous?.removeAttribute('data-lit')
-      previous = null
-    }
-    const move = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return
-      const { clientX, clientY, target } = event
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        const glass =
-          target instanceof Element
-            ? target.closest<HTMLElement>('.glass')
-            : null
-        if (previous !== glass) previous?.removeAttribute('data-lit')
-        previous = glass
-        if (!glass) return
-        const rect = glass.getBoundingClientRect()
-        glass.style.setProperty('--x', clientX - rect.left + 'px')
-        glass.style.setProperty('--y', clientY - rect.top + 'px')
-        glass.setAttribute('data-lit', '')
-      })
-    }
-    root.addEventListener('pointermove', move, { passive: true })
-    root.addEventListener('pointerleave', reset)
-    return () => {
-      reset()
-      root.removeEventListener('pointermove', move)
-      root.removeEventListener('pointerleave', reset)
-    }
-  }, [])
-  return page
-}
-
-function Hero({ pointer }: { pointer: ViewportPointer }) {
+function Hero() {
+  const reduced = useReducedMotion()
+  const [paused, setPaused] = useState(false)
+  const [available, setAvailable] = useState(true)
+  const unavailable = useCallback(() => setAvailable(false), [])
+  const hero = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({ target: hero, offset: ['start start', 'end start'] })
+  const scale = useTransform(scrollYProgress, [0,.8], [1,.62])
+  const opacity = useTransform(scrollYProgress, [0,.55], [1,0])
+  const y = useTransform(scrollYProgress, [0,1], ['0%', '55%'])
   return (
-    <section id="home" className="hero" aria-labelledby="name">
-      <div className="hero-copy">
-        <span className="availability">
-          <i /> Открыт к предложениям <span>Минск, Беларусь</span>
-        </span>
-        <h1 id="name">
-          Артур
-          <br />
-          Гутников<span>.</span>
-        </h1>
-        <p className="profession" data-scroll-reveal="block">
-          Копирайтер и <em>AI-маркетолог
-            <svg viewBox="0 0 220 16" aria-hidden="true">
-              <path d="M3 12 Q96 -1 216 5 Q158 5 88 13" />
-            </svg>
-          </em>
-        </p>
-        <p className="intro" data-scroll-reveal="block">
-          Пишу и локализую тексты, собираю воронки в Telegram и делаю короткие видео с помощью AI.
-        </p>
+    <section id="home" ref={hero} className="hero" aria-labelledby="name">
+      <m.div className="sky" style={reduced ? undefined : {y}}>
+        {available && <Crystal paused={paused || !!reduced} unavailable={unavailable} />}
+      </m.div>
+      <m.div className="hero-copy" style={reduced ? undefined : {scale,opacity}}>
+        <div className="portrait glass">
+          <img src={import.meta.env.BASE_URL+'media/artur.webp'} alt="Артур Гутников" />
+          <i />
+        </div>
+        <h1 id="name">Артур Гутников</h1>
+        <p>Копирайтер и AI-маркетолог</p>
         <div className="hero-actions">
-          <m.a {...press} href="#projects" className="glass action primary">
-            Смотреть кейсы <ArrowDown size={16} />
+          <m.a {...press} href="#projects" className="action primary">
+            Смотреть кейсы <ArrowDown size={17} />
           </m.a>
-          <m.a
-            {...press}
-            href={contacts[0].href}
-            onClick={() =>
-              captureAnalytics('contact_clicked', { contact: contacts[0].id, source: 'hero' })
-            }
-            target="_blank"
-            rel="noreferrer"
-            className="glass action"
-          >
-            <Send size={15} /> Написать в Telegram
+          <m.a {...press} href={contacts[0].href} target="_blank" rel="noreferrer"
+            onClick={() => captureAnalytics('contact_clicked', {contact: contacts[0].id, source: 'hero'})}
+            className="action glass">
+            <Send size={17} /> Telegram
           </m.a>
         </div>
+      </m.div>
+      <div className="hero-base">
+        <span><MapPin size={15}/> Минск, Беларусь</span>
+        <a href="#projects" aria-label="Перейти к кейсам"><ChevronDown /></a>
+        {available && !reduced && <button type="button" onClick={() => setPaused(!paused)}>
+          {paused ? <Play size={14}/> : <Pause size={14}/>}
+          {paused ? 'Включить 3D' : 'Выключить 3D'}
+        </button>}
       </div>
-      <HeroPortrait pointer={pointer} />
     </section>
   )
 }
 
 function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectTarget | null>(null)
-  const pointer = useViewportPointer()
-  const page = useGlassLighting()
-  useScrollReveals(page)
   const feedback = useContactCopy()
 
   function selectProject(target: ProjectTarget | null, source: CaseOpenSource) {
@@ -125,22 +79,22 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user" transition={spring}>
-      <div ref={page} className="page">
+      <div className="page">
         <a className="skip" href="#main">
           К содержанию
         </a>
         <div className="wrap">
           <header className="flex items-center justify-between">
-            <m.a {...press} href="#home" className="brand">
+            <m.a {...press} href="#home" aria-label="На главную" className="brand">
               <img
                 src={import.meta.env.BASE_URL + 'mark.svg'}
                 alt=""
-                width="34"
+                width="44"
                 height="34"
               />
-              <strong>Гутников</strong>
+              <span className="status"><i />Открыт к предложениям</span>
             </m.a>
-            <nav className="topnav" aria-label="Разделы">
+            <nav className="topnav glass" aria-label="Разделы">
               {sections.slice(1).map((s) => (
                 <m.a {...press} key={s.id} href={'#' + s.id}>
                   {s.title}
@@ -161,10 +115,12 @@ function App() {
             </m.a>
           </header>
           <main id="main">
-            <Hero pointer={pointer} />
+            <Hero />
             <Projects selected={selectedProject} onSelect={selectProject} />
-            <Skills dialogOpen={selectedProject !== null} />
-            <Experience onOpenProject={(target) => selectProject(target, 'experience')} />
+            <div className="profile">
+              <Skills dialogOpen={selectedProject !== null} />
+              <Experience onOpenProject={(target) => selectProject(target, 'experience')} />
+            </div>
             <Contacts copy={feedback.copy} />
           </main>
           <footer>

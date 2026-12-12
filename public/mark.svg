@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke="#ff4725" stroke-width="6.4">
-  <path id="cross" d="M24 0v48M0 24h48"/>
-  <use href="#cross" transform="rotate(30 24 24)"/>
-  <use href="#cross" transform="rotate(60 24 24)"/>
-</svg>
+<svg viewBox="0 0 64 42" xmlns="http://www.w3.org/2000/svg"><path fill="white" d="M0 39 22 3h8l6 36h-9l-1-8H15l5-8h5l-1-9L10 39Zm42 0h-4L33 3h31l-5 8H43l3 20h6l1-7h-5l-1-7h16l-4 22Z"/></svg>

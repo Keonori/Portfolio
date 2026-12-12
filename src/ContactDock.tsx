@@ -20,7 +20,7 @@ import { captureAnalytics } from './analytics'
 export const sections = [
   { id: 'home', title: 'Главная', icon: House },
   { id: 'projects', title: 'Кейсы', icon: FolderClosed },
-  { id: 'skills', title: 'Навыки', icon: Layers3 },
+  { id: 'skills', title: 'Обо мне', icon: Layers3 },
   { id: 'experience', title: 'Опыт', icon: BriefcaseBusiness },
   { id: 'contacts', title: 'Контакты', icon: Send },
 ]
@@ -92,7 +92,7 @@ export function Contacts({ copy }: { copy: CopyContact }) {
           <i /> Открыт к предложениям
         </span>
         <h2 id="contact-heading" data-scroll-reveal="title">
-          <b className="section-title-line">На связи<span>.</span></b>
+          <b className="section-title-line">На связи</b>
         </h2>
         <p data-scroll-reveal="block">
           Ищу продуктовую или маркетинговую команду. Рассматриваю полную и
